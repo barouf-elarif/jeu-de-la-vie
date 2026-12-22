@@ -101,8 +101,20 @@
   // true = on fait naître, false = on efface, null = on ne dessine pas.
   // La première cellule touchée décide : vivante, on efface ; morte, on dessine.
   // Un simple toucher inverse donc une cellule, au doigt comme à la souris.
-  // Le clic droit efface toujours.
+  // Le clic droit (ou Maj + clic, pratique au pavé tactile) efface toujours.
   var peinture = null;
+
+  // Pavé tactile : maintenir D dessine et maintenir E efface sous le curseur,
+  // sans cliquer ; il suffit de déplacer le curseur sur la grille.
+  var pinceauClavier = null; // true = D maintenue, false = E maintenue, null sinon
+  var derniereCellule = null; // cellule sous le curseur, pour peindre dès l'appui sur la touche
+
+  function peindre(cellule, valeur) {
+    if (cellule && grille[cellule.l] && cellule.c < grille[cellule.l].length && grille[cellule.l][cellule.c] !== valeur) {
+      grille[cellule.l][cellule.c] = valeur;
+      dessiner();
+    }
+  }
 
   canvas.addEventListener("pointerdown", function (e) {
     var cellule = celluleSous(e);
@@ -114,20 +126,19 @@
       dessiner();
       return;
     }
-    peinture = e.button === 2 ? false : !grille[cellule.l][cellule.c];
+    peinture = (e.button === 2 || e.shiftKey) ? false : !grille[cellule.l][cellule.c];
     canvas.setPointerCapture(e.pointerId);
     grille[cellule.l][cellule.c] = peinture;
     dessiner();
   });
 
   canvas.addEventListener("pointermove", function (e) {
-    if (peinture === null) return;
     var cellule = celluleSous(e);
-    if (cellule && grille[cellule.l][cellule.c] !== peinture) {
-      grille[cellule.l][cellule.c] = peinture;
-      dessiner();
-    }
+    derniereCellule = cellule;
+    if (peinture !== null) peindre(cellule, peinture);
+    else if (pinceauClavier !== null) peindre(cellule, pinceauClavier);
   });
+  canvas.addEventListener("pointerleave", function () { derniereCellule = null; });
 
   function arreterPeinture() { peinture = null; }
   canvas.addEventListener("pointerup", arreterPeinture);
@@ -230,8 +241,17 @@
       etape();
     } else if (e.key === "Escape") {
       choisirMotif(null);
+    } else if ((e.key === "d" || e.key === "D" || e.key === "e" || e.key === "E") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      pinceauClavier = e.key.toLowerCase() === "d";
+      peindre(derniereCellule, pinceauClavier);
     }
   });
+  document.addEventListener("keyup", function (e) {
+    var k = e.key.toLowerCase();
+    if ((k === "d" && pinceauClavier === true) || (k === "e" && pinceauClavier === false)) pinceauClavier = null;
+  });
+  window.addEventListener("blur", function () { pinceauClavier = null; });
 
   document.addEventListener("themechange", function () {
     lireCouleurs();
