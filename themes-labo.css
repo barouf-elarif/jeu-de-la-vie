@@ -102,21 +102,23 @@ html[data-theme="plage"] .card h2 { border-image: linear-gradient(90deg, #0e9aa7
 
 /* ---------- Yin et yang : noir et blanc, l'équilibre ---------- */
 html[data-theme="yinyang"] {
-  --vivantes: #000000; /* une seule couleur : noir, sur la grille blanche */
   --navy: #0d0d0d;
   --navy-light: #2a2a2a;
-  --accent: #111111;
-  --accent-hover: #3a3a3a;
-  --bg: #0d0d0d; /* fond de page noir ; cartes et grille restent blanches */
-  --card: #ffffff;
-  --text: #1d1d1d;
-  --muted: #6a6a6a;
-  --border: #dcdcdc;
-  --heading: #000000;
-  --chip-bg: #ececec;
-  --chip-text: #111111;
-  --chip-hover: #dedede;
-  color-scheme: light;
+  --accent: #ffffff;
+  --accent-hover: #dddddd;
+  --bg: #f4f4f4;
+  --card: #0d0d0d; /* cartes au premier plan en noir */
+  --text: #e6e6e6;
+  --muted: #a8a8a8;
+  --border: #333333;
+  --heading: #ffffff;
+  --chip-bg: #222222;
+  --chip-text: #ffffff;
+  --chip-hover: #383838;
+  --vivantes: #000000; /* une seule couleur : noir, sur la grille blanche */
+  --grille-morte: #ffffff; /* la grille reste blanche */
+  --grille-lignes: #dcdcdc;
+  color-scheme: dark;
 }
 /* En-tête noir avec le symbole du yin et du yang à droite */
 html[data-theme="yinyang"] .hero {
@@ -134,13 +136,14 @@ html[data-theme="yinyang"] .hero .btn { background: #fff; color: #000; }
 html[data-theme="yinyang"] .hero .btn:hover { background: #ddd; }
 /* Le bouton « Construire un yin-yang » n'existe qu'avec ce thème */
 html:not([data-theme="yinyang"]) #construire-yinyang { display: none; }
-html[data-theme="yinyang"] #construire-yinyang { background: #111; color: #fff; }
-html[data-theme="yinyang"] #construire-yinyang:hover { background: #3a3a3a; }
-/* Fond de page noir : ce qui reprenait le fond dans les cartes reste gris clair */
-html[data-theme="yinyang"] :is(kbd, .regles li, .labo-theme) { background: #f0f0f0; }
-html[data-theme="yinyang"] .labo-theme.active { background: var(--chip-bg); }
-html[data-theme="yinyang"] footer { color: #bbbbbb; }
-html[data-theme="yinyang"] .card h2 { border-image: linear-gradient(90deg, #000 50%, #bbb 50%) 1; }
+html[data-theme="yinyang"] #construire-yinyang { background: #fff; color: #000; }
+html[data-theme="yinyang"] #construire-yinyang:hover { background: #ddd; }
+/* Cartes noires : ce qui reprenait le fond clair de la page passe en gris foncé,
+   et les boutons blancs (couleur d'accent) gardent un texte noir */
+html[data-theme="yinyang"] :is(kbd, .regles li, .labo-theme) { background: #1c1c1c; color: #fff; }
+html[data-theme="yinyang"] .labo-theme.active { background: #333; }
+html[data-theme="yinyang"] :is(.bouton.principal, .chip-btn.actif, .pinceaux .chip-btn.actif) { color: #000; }
+html[data-theme="yinyang"] .card h2 { border-image: linear-gradient(90deg, #fff 50%, #555 50%) 1; }
 
 /* ---------- Abysses : la lumière qui s'éteint au fond de la mer ---------- */
 html[data-theme="abysses"] {

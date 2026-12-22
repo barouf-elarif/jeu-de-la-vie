@@ -44,8 +44,9 @@
       .map(function (x) { return x.trim(); })
       .filter(function (x) { return x; });
     if (!couleurs.vivantes.length) couleurs.vivantes = [couleurs.vivante];
-    couleurs.morte = style.getPropertyValue("--card").trim();
-    couleurs.lignes = style.getPropertyValue("--border").trim();
+    // Un thème peut donner à la grille d'autres couleurs que ses cartes (Yin et yang)
+    couleurs.morte = (style.getPropertyValue("--grille-morte") || style.getPropertyValue("--card")).trim();
+    couleurs.lignes = (style.getPropertyValue("--grille-lignes") || style.getPropertyValue("--border")).trim();
   }
 
   // --- Dessin -----------------------------------------------------------
