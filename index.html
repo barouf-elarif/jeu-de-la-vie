@@ -53,11 +53,17 @@
         <button type="button" class="bouton" id="etape">Étape</button>
         <button type="button" class="bouton" id="aleatoire">Aléatoire</button>
         <button type="button" class="bouton" id="effacer">Effacer</button>
+      </div>
+      <div class="reglages">
+        <label class="reglage">
+          Taille
+          <select id="taille"></select>
+        </label>
         <label class="reglage">
           <input type="checkbox" id="tore" checked>
           Bords reliés
         </label>
-        <label class="reglage">
+        <label class="reglage vitesse">
           Vitesse
           <input type="range" id="vitesse" min="1" max="30" value="10">
         </label>
@@ -68,11 +74,17 @@
       <ul class="chips stats">
         <li>Génération : <strong id="generation">0</strong></li>
         <li>Population : <strong id="population">0</strong></li>
-        <li id="motif-actif" hidden>Motif : <strong id="motif-nom"></strong> · clique sur la grille pour le poser</li>
       </ul>
+      <p class="motif-actif" id="motif-actif" hidden>
+        Motif <strong id="motif-nom"></strong> : touche la grille pour le poser.
+        <button type="button" class="chip-btn" id="annuler-motif">Annuler</button>
+      </p>
 
-      <p class="aide">
-        <kbd>Clic</kbd> dessiner · <kbd>Clic droit</kbd> effacer · <kbd>Espace</kbd> lancer/pause · <kbd>→</kbd> une étape · <kbd>Échap</kbd> annuler le motif
+      <p class="aide aide-souris">
+        <kbd>Clic</kbd> dessiner ou effacer une cellule (on peut glisser) · <kbd>Clic droit</kbd> effacer · <kbd>Espace</kbd> lancer/pause · <kbd>→</kbd> une étape · <kbd>Échap</kbd> annuler le motif
+      </p>
+      <p class="aide aide-tactile">
+        Touche une cellule pour la faire naître ou l'effacer, ou glisse le doigt pour dessiner. Pour faire défiler la page, touche en dehors de la grille.
       </p>
     </section>
 
@@ -89,7 +101,7 @@
 
     <section class="card" id="motifs">
       <h2>Motifs</h2>
-      <p>Choisis un motif, puis clique sur la grille pour le poser.</p>
+      <p>Choisis un motif, puis clique ou touche la grille pour le poser.</p>
       <ul class="chips" id="liste-motifs"></ul>
       <dl class="motifs-desc">
         <dt>Planeur</dt><dd>Se déplace en diagonale d'une case toutes les 4 générations.</dd>

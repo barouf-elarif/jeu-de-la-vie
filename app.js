@@ -1,26 +1,38 @@
-// La page : dessin de la grille, souris, boutons et boucle de simulation.
+// La page : dessin de la grille, souris et doigt, boutons et boucle de simulation.
 (function () {
   "use strict";
 
-  var LIGNES = 60;
-  var COLONNES = 60;
-
-  var grille = Vie.grilleVide(LIGNES, COLONNES);
-  var generation = 0;
-  var enCours = false;
-  var minuterie = null;
-  var motifChoisi = null; // nom du motif à poser au prochain clic, ou null
+  // Tailles proposées (la grille est carrée : n × n cellules)
+  var TAILLES = [20, 30, 40, 60, 80, 100];
+  // Sur un petit écran, on part sur une grille plus petite pour que les cellules
+  // restent assez grosses pour être touchées au doigt.
+  var PETIT_ECRAN = window.matchMedia("(max-width: 600px)").matches;
+  var TAILLE_PAR_DEFAUT = PETIT_ECRAN ? 30 : 60;
 
   var canvas = document.getElementById("grille");
   var ctx = canvas.getContext("2d");
   var boutonLecture = document.getElementById("lecture");
   var caseTore = document.getElementById("tore");
   var curseurVitesse = document.getElementById("vitesse");
+  var choixTaille = document.getElementById("taille");
   var texteGeneration = document.getElementById("generation");
   var textePopulation = document.getElementById("population");
   var motifActif = document.getElementById("motif-actif");
   var motifNom = document.getElementById("motif-nom");
   var listeMotifs = document.getElementById("liste-motifs");
+
+  var taille = lireTailleEnregistree();
+  var grille = Vie.grilleVide(taille, taille);
+  var generation = 0;
+  var enCours = false;
+  var minuterie = null;
+  var motifChoisi = null; // nom du motif à poser au prochain clic, ou null
+
+  function lireTailleEnregistree() {
+    var t = null;
+    try { t = Number(localStorage.getItem("taille")); } catch (e) {}
+    return TAILLES.indexOf(t) > -1 ? t : TAILLE_PAR_DEFAUT;
+  }
 
   // Couleurs lues dans le thème en cours (variables CSS)
   var couleurs = {};
@@ -39,36 +51,38 @@
     var largeur = canvas.clientWidth;
     var ratio = window.devicePixelRatio || 1;
     canvas.width = Math.round(largeur * ratio);
-    canvas.height = Math.round(largeur * LIGNES / COLONNES * ratio);
+    canvas.height = canvas.width; // grille carrée
     dessiner();
   }
 
   function dessiner() {
-    var taille = canvas.width / COLONNES;
+    var cote = canvas.width / taille; // côté d'une cellule, en pixels réels
     ctx.fillStyle = couleurs.morte;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.fillStyle = couleurs.vivante;
-    for (var l = 0; l < LIGNES; l++) {
-      for (var c = 0; c < COLONNES; c++) {
-        if (grille[l][c]) ctx.fillRect(c * taille, l * taille, taille, taille);
+    for (var l = 0; l < taille; l++) {
+      for (var c = 0; c < taille; c++) {
+        if (grille[l][c]) ctx.fillRect(c * cote, l * cote, cote, cote);
       }
     }
 
-    ctx.strokeStyle = couleurs.lignes;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (var x = 0; x <= COLONNES; x++) {
-      var px = Math.round(x * taille) + 0.5;
-      ctx.moveTo(px, 0);
-      ctx.lineTo(px, canvas.height);
+    // Les lignes de la grille, sauf si les cellules sont trop petites :
+    // elles cacheraient alors les cellules.
+    var ratio = window.devicePixelRatio || 1;
+    if (cote / ratio >= 5) {
+      ctx.strokeStyle = couleurs.lignes;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var i = 0; i <= taille; i++) {
+        var p = Math.round(i * cote) + 0.5;
+        ctx.moveTo(p, 0);
+        ctx.lineTo(p, canvas.height);
+        ctx.moveTo(0, p);
+        ctx.lineTo(canvas.width, p);
+      }
+      ctx.stroke();
     }
-    for (var y = 0; y <= LIGNES; y++) {
-      var py = Math.round(y * taille) + 0.5;
-      ctx.moveTo(0, py);
-      ctx.lineTo(canvas.width, py);
-    }
-    ctx.stroke();
 
     texteGeneration.textContent = generation;
     textePopulation.textContent = Vie.population(grille);
@@ -78,24 +92,29 @@
 
   function celluleSous(evenement) {
     var rect = canvas.getBoundingClientRect();
-    var c = Math.floor((evenement.clientX - rect.left) / rect.width * COLONNES);
-    var l = Math.floor((evenement.clientY - rect.top) / rect.height * LIGNES);
-    if (l < 0 || l >= LIGNES || c < 0 || c >= COLONNES) return null;
+    var c = Math.floor((evenement.clientX - rect.left) / rect.width * taille);
+    var l = Math.floor((evenement.clientY - rect.top) / rect.height * taille);
+    if (l < 0 || l >= taille || c < 0 || c >= taille) return null;
     return { l: l, c: c };
   }
 
-  var peinture = null; // true = on dessine, false = on efface, null = rien
+  // true = on fait naître, false = on efface, null = on ne dessine pas.
+  // La première cellule touchée décide : vivante, on efface ; morte, on dessine.
+  // Un simple toucher inverse donc une cellule, au doigt comme à la souris.
+  // Le clic droit efface toujours.
+  var peinture = null;
 
   canvas.addEventListener("pointerdown", function (e) {
     var cellule = celluleSous(e);
     if (!cellule) return;
+    e.preventDefault();
     if (motifChoisi && e.button === 0) {
       Vie.placerMotif(grille, motifChoisi, cellule.l, cellule.c);
       choisirMotif(null);
       dessiner();
       return;
     }
-    peinture = e.button !== 2;
+    peinture = e.button === 2 ? false : !grille[cellule.l][cellule.c];
     canvas.setPointerCapture(e.pointerId);
     grille[cellule.l][cellule.c] = peinture;
     dessiner();
@@ -131,6 +150,7 @@
   function basculer() {
     enCours = !enCours;
     boutonLecture.textContent = enCours ? "⏸ Pause" : "▶ Lancer";
+    boutonLecture.classList.toggle("en-cours", enCours);
     if (enCours) {
       boucle();
     } else {
@@ -141,6 +161,13 @@
   function remplacer(nouvelle) {
     grille = nouvelle;
     generation = 0;
+    dessiner();
+  }
+
+  function changerTaille(nouvelle) {
+    taille = nouvelle;
+    grille = Vie.changerTaille(grille, taille, taille);
+    try { localStorage.setItem("taille", taille); } catch (e) {}
     dessiner();
   }
 
@@ -157,10 +184,22 @@
   boutonLecture.addEventListener("click", basculer);
   document.getElementById("etape").addEventListener("click", etape);
   document.getElementById("aleatoire").addEventListener("click", function () {
-    remplacer(Vie.grilleAleatoire(LIGNES, COLONNES));
+    remplacer(Vie.grilleAleatoire(taille, taille));
   });
   document.getElementById("effacer").addEventListener("click", function () {
-    remplacer(Vie.grilleVide(LIGNES, COLONNES));
+    remplacer(Vie.grilleVide(taille, taille));
+  });
+
+  // Liste des tailles
+  TAILLES.forEach(function (n) {
+    var option = document.createElement("option");
+    option.value = n;
+    option.textContent = n + " × " + n;
+    choixTaille.appendChild(option);
+  });
+  choixTaille.value = taille;
+  choixTaille.addEventListener("change", function () {
+    changerTaille(Number(choixTaille.value));
   });
 
   // Un bouton par motif ; un clic dessus le choisit et ramène à la grille
@@ -177,10 +216,13 @@
     li.appendChild(bouton);
     listeMotifs.appendChild(li);
   });
+  document.getElementById("annuler-motif").addEventListener("click", function () {
+    choisirMotif(null);
+  });
 
-  // Raccourcis clavier (sauf quand on tape dans un champ)
+  // Raccourcis clavier (sauf dans la liste des tailles)
   document.addEventListener("keydown", function (e) {
-    if (e.target.tagName === "INPUT" && e.target.type !== "checkbox") return;
+    if (e.target.tagName === "SELECT") return;
     if (e.key === " ") {
       e.preventDefault();
       basculer();
@@ -199,7 +241,7 @@
 
   // Au départ : un planeur et un clignotant, pour qu'il y ait quelque chose à voir
   Vie.placerMotif(grille, "Planeur", 2, 2);
-  Vie.placerMotif(grille, "Clignotant", 10, 20);
+  Vie.placerMotif(grille, "Clignotant", Math.floor(taille / 2), Math.floor(taille / 2) - 1);
   lireCouleurs();
   redimensionner();
 })();

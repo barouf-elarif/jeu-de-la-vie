@@ -219,32 +219,56 @@ main.container { padding-top: 36px; padding-bottom: 36px; }
 .motifs-desc dd { color: var(--muted); }
 
 /* Simulation */
-.outils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 16px; }
+.outils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
 .bouton {
   font: inherit; font-weight: 600; font-size: .92rem;
   padding: 8px 16px; border-radius: 6px; cursor: pointer;
   background: var(--chip-bg); color: var(--chip-text);
   border: 1px solid transparent;
   transition: transform .15s, background .15s;
+  -webkit-tap-highlight-color: transparent;
 }
 .bouton:hover { background: var(--chip-hover); transform: translateY(-2px); }
 .bouton.principal { background: var(--accent); color: #fff; min-width: 110px; }
 .bouton.principal:hover { background: var(--accent-hover); }
-.reglage { display: flex; align-items: center; gap: 8px; font-size: .92rem; color: var(--muted); margin-left: 6px; }
+.reglages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-bottom: 16px; }
+.reglage { display: flex; align-items: center; gap: 8px; font-size: .92rem; color: var(--muted); }
 .reglage input { accent-color: var(--accent); }
+.reglage select {
+  font: inherit; font-size: .92rem; color: var(--text);
+  background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+  padding: 5px 8px; cursor: pointer;
+}
+.reglage select:focus-visible, .bouton:focus-visible { outline: 3px solid var(--chip-hover); outline-offset: 2px; }
 
 /* Grille carrée, centrée, jamais plus haute que l'écran */
 #grille {
   display: block; width: min(100%, 75vh); margin: 0 auto;
   border: 1px solid var(--border); border-radius: 6px;
   cursor: crosshair; touch-action: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 #grille.pose-motif { cursor: copy; }
 
 .stats { margin-top: 14px; }
 .stats strong { font-variant-numeric: tabular-nums; }
+.motif-actif {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  margin-top: 12px; padding: 8px 12px; border-radius: 8px;
+  background: var(--chip-bg); color: var(--chip-text); font-size: .92rem;
+}
+.motif-actif[hidden] { display: none; }
+.motif-actif .chip-btn { background: var(--card); border: 1px solid var(--border); margin-left: auto; }
 .aide { margin-top: 12px; color: var(--muted); font-size: .85rem; }
 kbd { font-family: inherit; font-size: .85em; background: var(--bg); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
+
+/* Aide : souris et clavier sur ordinateur, doigt sur téléphone et tablette */
+.aide-tactile { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .aide-souris { display: none; }
+  .aide-tactile { display: block; }
+  .bouton:hover { transform: none; }
+}
 
 footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px 0 40px; }
 
@@ -277,9 +301,33 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24
 .theme-list button.active { color: var(--accent); font-weight: 700; }
 .theme-list button.active::after { content: "✓"; margin-left: auto; }
 
-@media (max-width: 520px) {
-  .card { padding: 20px 18px; }
-  .reglage { margin-left: 0; }
+/* Version téléphone */
+@media (max-width: 600px) {
+  .container { padding: 0 12px; }
+  .hero { padding: 16px 0 34px; }
+  .barre-haut { margin-bottom: 18px; }
+  .tag { font-size: .7rem; }
+  .subtitle { font-size: 1rem; }
+  .btn { margin-top: 18px; }
+  .nav .container { gap: 4px 16px; padding-top: 10px; padding-bottom: 10px; }
+  .nav a { font-size: .85rem; }
+  main.container { padding-top: 16px; padding-bottom: 16px; }
+  .card { padding: 18px 14px; margin-bottom: 16px; }
+
+  /* Gros boutons faciles à toucher : 4 sur une ligne */
+  .outils { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .bouton { padding: 12px 4px; font-size: .85rem; min-width: 0; }
+  .bouton.principal { min-width: 0; }
+  .reglages { gap: 10px 16px; }
+  .reglage.vitesse { flex: 1 1 100%; }
+  .reglage.vitesse input { flex: 1; }
+  .reglage select { padding: 8px 10px; }
+  .reglage input[type="checkbox"] { width: 20px; height: 20px; }
+
+  /* La grille prend toute la largeur de la carte */
+  #grille { width: 100%; }
+
+  .chip-btn { padding: 8px 14px; }
   .motifs-desc { grid-template-columns: 1fr; gap: 0; }
   .motifs-desc dd { margin-bottom: 8px; }
 }

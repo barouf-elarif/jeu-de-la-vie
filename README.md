@@ -18,21 +18,22 @@ La grille est faite de cellules vivantes ou mortes. À chaque génération, on c
 
 ## Lancer le jeu
 
-Ouvrir `index.html` dans un navigateur. Rien à installer.
+Ouvrir `index.html` dans un navigateur. Rien à installer. La page marche aussi sur téléphone et tablette.
 
 ## Commandes
 
 | Action | Effet |
 |---|---|
-| Clic (ou glisser) | Faire naître des cellules |
-| Clic droit (ou glisser) | Tuer des cellules |
+| Clic ou toucher une cellule (on peut glisser) | La faire naître, ou l'effacer si elle est vivante |
+| Clic droit (ou glisser) | Effacer des cellules |
 | Bouton d'un motif, puis clic sur la grille | Poser ce motif |
 | Espace / bouton « Lancer » | Lancer ou mettre en pause |
 | Flèche droite / bouton « Étape » | Avancer d'une génération |
-| Échap | Annuler le motif choisi |
+| Échap ou bouton « Annuler » | Annuler le motif choisi |
 | « Aléatoire » | Remplir la grille au hasard |
 | « Effacer » | Vider la grille |
 | « Bords reliés » | La grille fait le tour (le bord droit touche le gauche, le haut touche le bas) |
+| Liste « Taille » | Grille carrée de 20 × 20 à 100 × 100 (30 × 30 par défaut sur téléphone, 60 × 60 sur ordinateur) |
 | Curseur « Vitesse » | De 1 à 30 générations par seconde |
 | Menu « Thème » | Automatique, clair, sombre, violet, vert ou orange |
 

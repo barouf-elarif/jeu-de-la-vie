@@ -104,8 +104,27 @@ var Vie = (function () {
     });
   }
 
+  // Renvoie une grille de la nouvelle taille en gardant le dessin au centre.
+  // Si la grille rétrécit, ce qui dépasse sur les bords est perdu.
+  function changerTaille(grille, lignes, colonnes) {
+    var nouvelle = grilleVide(lignes, colonnes);
+    var decalageL = Math.floor((lignes - grille.length) / 2);
+    var decalageC = Math.floor((colonnes - grille[0].length) / 2);
+    for (var l = 0; l < grille.length; l++) {
+      for (var c = 0; c < grille[l].length; c++) {
+        var nl = l + decalageL;
+        var nc = c + decalageC;
+        if (grille[l][c] && nl >= 0 && nl < lignes && nc >= 0 && nc < colonnes) {
+          nouvelle[nl][nc] = true;
+        }
+      }
+    }
+    return nouvelle;
+  }
+
   return {
     grilleVide: grilleVide,
+    changerTaille: changerTaille,
     grilleAleatoire: grilleAleatoire,
     compterVoisines: compterVoisines,
     generationSuivante: generationSuivante,

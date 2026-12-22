@@ -55,6 +55,13 @@ var TESTS = (function () {
       var g = grilleDepuis("### ### ###");
       return Vie.compterVoisines(g, 0, 0, true) === 8;
     },
+    "changer de taille garde le dessin au centre": function () {
+      var g = grilleDepuis("... .#. ...");
+      var grande = Vie.changerTaille(g, 5, 5);
+      var petite = Vie.changerTaille(grande, 3, 3);
+      return grande.length === 5 && grande[0].length === 5 && grande[2][2] === true &&
+             Vie.population(grande) === 1 && egales(petite, g);
+    },
     "la grille d'origine n'est pas modifiée": function () {
       var g = grilleDepuis("..... .###. .....");
       var copie = JSON.stringify(g);
