@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#1b2b3a">
   <meta name="description" content="Le Jeu de la vie de John Conway : une grille de cellules qui naissent, survivent ou meurent selon quatre règles simples.">
   <!-- Applique le thème enregistré avant l'affichage, pour éviter un flash de couleurs -->
-  <script>try { var t = localStorage.getItem("theme"); if (["light", "dark", "violet", "vert", "orange", "noel", "couchant", "plage", "yinyang"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=2">
-  <link rel="stylesheet" href="themes-labo.css">
+  <script>try { var t = localStorage.getItem("theme"); if (["light", "dark", "violet", "vert", "orange", "abysses", "craie", "futuriste", "noel", "couchant", "plage", "yinyang"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="themes-labo.css?v=2">
 </head>
 <body>
 
@@ -149,6 +149,9 @@
     </div>
     <p class="labo-sub">Des thèmes en plus pour la grille.</p>
     <div class="labo-grid">
+      <button type="button" class="labo-theme" data-theme-choice="abysses">🐙 Abysses</button>
+      <button type="button" class="labo-theme" data-theme-choice="craie">🖍️ Craie</button>
+      <button type="button" class="labo-theme" data-theme-choice="futuriste">🤖 Futuriste</button>
       <button type="button" class="labo-theme" data-theme-choice="noel">🎄 Noël</button>
       <button type="button" class="labo-theme" data-theme-choice="couchant">🌅 Coucher de soleil</button>
       <button type="button" class="labo-theme" data-theme-choice="plage">🏖️ Plage</button>
@@ -157,7 +160,7 @@
   </div>
 
   <script src="vie.js"></script>
-  <script src="theme.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="theme.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

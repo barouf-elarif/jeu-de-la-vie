@@ -1,5 +1,6 @@
 /* Même structure et mêmes thèmes que mon site de stage (marine et turquoise) */
 :root {
+  --vivantes: #2a9d8f, #e76f51, #f4a261, #264653, #8ab17d;
   --navy: #1b2b3a;
   --navy-light: #2c4256;
   --accent: #2a9d8f;
@@ -18,6 +19,7 @@
 
 /* Thème sombre : choisi dans le menu, ou automatique si l'appareil est en mode sombre */
 html[data-theme="dark"] {
+  --vivantes: #3bb3a4, #f4a261, #e76f51, #8ecae6, #e9c46a;
   --navy: #0b141c;
   --navy-light: #1b2b3a;
   --accent: #3bb3a4;
@@ -35,6 +37,7 @@ html[data-theme="dark"] {
 }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme]) {
+  --vivantes: #3bb3a4, #f4a261, #e76f51, #8ecae6, #e9c46a;
     --navy: #0b141c;
     --navy-light: #1b2b3a;
     --accent: #3bb3a4;
@@ -52,6 +55,7 @@ html[data-theme="dark"] {
   }
 }
 html[data-theme="violet"] {
+  --vivantes: #8b3fd9, #d63fa6, #5b5fd9, #b98af0, #f06aa8;
   --navy: #2a1145;
   --navy-light: #5b2a86;
   --accent: #8b3fd9;
@@ -68,6 +72,7 @@ html[data-theme="violet"] {
   color-scheme: light;
 }
 html[data-theme="vert"] {
+  --vivantes: #2e9d4f, #7cb342, #1f6b3a, #c0ca33, #26a69a;
   --navy: #0d3b22;
   --navy-light: #1f6b3a;
   --accent: #2e9d4f;
@@ -84,6 +89,7 @@ html[data-theme="vert"] {
   color-scheme: light;
 }
 html[data-theme="orange"] {
+  --vivantes: #e8701a, #f4b400, #d84315, #ff8a65, #8d6e63;
   --navy: #4a1d05;
   --navy-light: #c2560f;
   --accent: #e8701a;

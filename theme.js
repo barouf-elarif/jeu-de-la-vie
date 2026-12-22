@@ -2,7 +2,7 @@
 // « Automatique » suit le mode clair ou sombre de l'appareil.
 (function () {
   "use strict";
-  var THEMES = ["light", "dark", "violet", "vert", "orange", "noel", "couchant", "plage", "yinyang"];
+  var THEMES = ["light", "dark", "violet", "vert", "orange", "abysses", "craie", "futuriste", "noel", "couchant", "plage", "yinyang"];
   var menu = document.querySelector(".theme-menu");
   var boutons = document.querySelectorAll("[data-theme-choice]");
 

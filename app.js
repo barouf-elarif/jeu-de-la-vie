@@ -39,6 +39,11 @@
   function lireCouleurs() {
     var style = getComputedStyle(document.documentElement);
     couleurs.vivante = style.getPropertyValue("--accent").trim();
+    // Plusieurs couleurs pour les cellules vivantes (variable --vivantes du thème)
+    couleurs.vivantes = style.getPropertyValue("--vivantes").split(",")
+      .map(function (x) { return x.trim(); })
+      .filter(function (x) { return x; });
+    if (!couleurs.vivantes.length) couleurs.vivantes = [couleurs.vivante];
     couleurs.morte = style.getPropertyValue("--card").trim();
     couleurs.lignes = style.getPropertyValue("--border").trim();
   }
@@ -55,15 +60,38 @@
     dessiner();
   }
 
+  // Chaque cellule reçoit une couleur au hasard quand elle naît et la garde
+  // tant qu'elle vit : teintes[l][c] = numéro de la couleur, ou -1 si morte.
+  var teintes = [];
+
+  function teinteDe(l, c) {
+    if (!teintes[l] || teintes[l].length !== taille) {
+      teintes[l] = [];
+      for (var k = 0; k < taille; k++) teintes[l].push(-1);
+    }
+    if (!grille[l][c]) {
+      teintes[l][c] = -1;
+      return -1;
+    }
+    if (teintes[l][c] < 0) teintes[l][c] = Math.floor(Math.random() * 1000);
+    return teintes[l][c];
+  }
+
   function dessiner() {
     var cote = canvas.width / taille; // côté d'une cellule, en pixels réels
+    // On vide d'abord : avec un fond semi-transparent (Futuriste), l'ancien dessin transparaîtrait
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = couleurs.morte;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = couleurs.vivante;
+    if (teintes.length !== taille) teintes = [];
+    var n = couleurs.vivantes.length;
     for (var l = 0; l < taille; l++) {
       for (var c = 0; c < taille; c++) {
-        if (grille[l][c]) ctx.fillRect(c * cote, l * cote, cote, cote);
+        var t = teinteDe(l, c);
+        if (t < 0) continue;
+        ctx.fillStyle = couleurs.vivantes[t % n];
+        ctx.fillRect(c * cote, l * cote, cote, cote);
       }
     }
 
