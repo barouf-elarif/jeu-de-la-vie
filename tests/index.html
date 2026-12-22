@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Tests · Jeu de la vie</title>
+  <style>body { font-family: system-ui, sans-serif; padding: 24px; } pre { font-size: 1rem; line-height: 1.6; }</style>
+</head>
+<body>
+  <h1>Tests du Jeu de la vie</h1>
+  <pre id="resultats"></pre>
+  <script src="../vie.js"></script>
+  <script src="vie.test.js"></script>
+  <script>
+    var sortie = document.getElementById("resultats");
+    lancerTests(function (ligne) { sortie.textContent += ligne + "\n"; });
+  </script>
+</body>
+</html>

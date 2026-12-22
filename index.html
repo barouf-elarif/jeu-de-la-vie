@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jeu de la vie</title>
+  <meta name="theme-color" content="#1b2b3a">
+  <meta name="description" content="Le Jeu de la vie de John Conway : une grille de cellules qui naissent, survivent ou meurent selon quatre règles simples.">
+  <!-- Applique le thème enregistré avant l'affichage, pour éviter un flash de couleurs -->
+  <script>try { var t = localStorage.getItem("theme"); if (["light", "dark", "violet", "vert", "orange"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="hero">
+    <div class="container barre-haut">
+      <details class="theme-menu">
+        <summary><span aria-hidden="true">🎨</span>Thème</summary>
+        <div class="theme-list">
+          <button type="button" data-theme-choice="auto">💻 Automatique</button>
+          <button type="button" data-theme-choice="light">☀️ Clair</button>
+          <button type="button" data-theme-choice="dark">🌙 Sombre</button>
+          <button type="button" data-theme-choice="violet">🟣 Violet</button>
+          <button type="button" data-theme-choice="vert">🟢 Vert</button>
+          <button type="button" data-theme-choice="orange">🟠 Orange</button>
+        </div>
+      </details>
+    </div>
+    <div class="container">
+      <p class="tag">Automate cellulaire · John Conway, 1970</p>
+      <h1>Jeu de la vie</h1>
+      <p class="subtitle">Quatre règles, une infinité de formes</p>
+      <a class="btn" href="#jeu">Lancer la simulation</a>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <div class="container">
+      <a href="#jeu">Simulation</a>
+      <a href="#regles">Règles</a>
+      <a href="#motifs">Motifs</a>
+      <a href="#fonctionnement">Comment ça marche</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <section class="card" id="jeu">
+      <h2>Simulation</h2>
+
+      <div class="outils">
+        <button type="button" class="bouton principal" id="lecture">▶ Lancer</button>
+        <button type="button" class="bouton" id="etape">Étape</button>
+        <button type="button" class="bouton" id="aleatoire">Aléatoire</button>
+        <button type="button" class="bouton" id="effacer">Effacer</button>
+        <label class="reglage">
+          <input type="checkbox" id="tore" checked>
+          Bords reliés
+        </label>
+        <label class="reglage">
+          Vitesse
+          <input type="range" id="vitesse" min="1" max="30" value="10">
+        </label>
+      </div>
+
+      <canvas id="grille" aria-label="Grille du Jeu de la vie"></canvas>
+
+      <ul class="chips stats">
+        <li>Génération : <strong id="generation">0</strong></li>
+        <li>Population : <strong id="population">0</strong></li>
+        <li id="motif-actif" hidden>Motif : <strong id="motif-nom"></strong> · clique sur la grille pour le poser</li>
+      </ul>
+
+      <p class="aide">
+        <kbd>Clic</kbd> dessiner · <kbd>Clic droit</kbd> effacer · <kbd>Espace</kbd> lancer/pause · <kbd>→</kbd> une étape · <kbd>Échap</kbd> annuler le motif
+      </p>
+    </section>
+
+    <section class="card" id="regles">
+      <h2>Règles</h2>
+      <p>La grille est faite de cellules vivantes ou mortes. À chaque génération, on compte les 8 voisines de chaque cellule :</p>
+      <ul class="regles">
+        <li><strong>Survie</strong> : une cellule vivante avec 2 ou 3 voisines vivantes reste en vie.</li>
+        <li><strong>Isolement</strong> : une cellule vivante avec moins de 2 voisines meurt.</li>
+        <li><strong>Surpopulation</strong> : une cellule vivante avec plus de 3 voisines meurt.</li>
+        <li><strong>Naissance</strong> : une cellule morte avec exactement 3 voisines devient vivante.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="motifs">
+      <h2>Motifs</h2>
+      <p>Choisis un motif, puis clique sur la grille pour le poser.</p>
+      <ul class="chips" id="liste-motifs"></ul>
+      <dl class="motifs-desc">
+        <dt>Planeur</dt><dd>Se déplace en diagonale d'une case toutes les 4 générations.</dd>
+        <dt>Clignotant</dt><dd>Oscille entre une ligne horizontale et une ligne verticale.</dd>
+        <dt>Bloc</dt><dd>Ne bouge jamais : c'est une forme stable.</dd>
+        <dt>Crapaud</dt><dd>Oscille avec une période de 2.</dd>
+        <dt>Vaisseau léger</dt><dd>Avance en ligne droite de 2 cases toutes les 4 générations.</dd>
+        <dt>Canon à planeurs</dt><dd>Fabrique un nouveau planeur toutes les 30 générations, à l'infini.</dd>
+      </dl>
+    </section>
+
+    <section class="card" id="fonctionnement">
+      <h2>Comment ça marche</h2>
+      <p class="item-title">Une nouvelle grille à chaque génération</p>
+      <p>Le calcul d'une génération crée toujours une nouvelle grille. Si on modifiait la grille pendant qu'on la parcourt, les cellules déjà changées fausseraient le compte des voisines des suivantes.</p>
+      <p class="item-title">Les bords</p>
+      <p>Avec « Bords reliés », la grille fait le tour : ce qui sort à droite revient à gauche, ce qui sort en bas revient en haut. Sans, tout ce qui est hors de la grille compte comme mort.</p>
+      <p class="item-title">Le code</p>
+      <ul class="chips">
+        <li>vie.js : les règles</li>
+        <li>app.js : la grille et les boutons</li>
+        <li>theme.js : le menu des thèmes</li>
+        <li>style.css : l'apparence</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>Jeu de la vie · Elarif Barouf</footer>
+
+  <script src="vie.js"></script>
+  <script src="theme.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
