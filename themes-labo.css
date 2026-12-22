@@ -107,7 +107,7 @@ html[data-theme="yinyang"] {
   --navy-light: #2a2a2a;
   --accent: #111111;
   --accent-hover: #3a3a3a;
-  --bg: #f4f4f4;
+  --bg: #0d0d0d; /* fond de page noir ; cartes et grille restent blanches */
   --card: #ffffff;
   --text: #1d1d1d;
   --muted: #6a6a6a;
@@ -136,6 +136,10 @@ html[data-theme="yinyang"] .hero .btn:hover { background: #ddd; }
 html:not([data-theme="yinyang"]) #construire-yinyang { display: none; }
 html[data-theme="yinyang"] #construire-yinyang { background: #111; color: #fff; }
 html[data-theme="yinyang"] #construire-yinyang:hover { background: #3a3a3a; }
+/* Fond de page noir : ce qui reprenait le fond dans les cartes reste gris clair */
+html[data-theme="yinyang"] :is(kbd, .regles li, .labo-theme) { background: #f0f0f0; }
+html[data-theme="yinyang"] .labo-theme.active { background: var(--chip-bg); }
+html[data-theme="yinyang"] footer { color: #bbbbbb; }
 html[data-theme="yinyang"] .card h2 { border-image: linear-gradient(90deg, #000 50%, #bbb 50%) 1; }
 
 /* ---------- Abysses : la lumière qui s'éteint au fond de la mer ---------- */
