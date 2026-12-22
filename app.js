@@ -104,10 +104,31 @@
   // Le clic droit (ou Maj + clic, pratique au pavé tactile) efface toujours.
   var peinture = null;
 
-  // Pavé tactile : maintenir D dessine et maintenir E efface sous le curseur,
-  // sans cliquer ; il suffit de déplacer le curseur sur la grille.
-  var pinceauClavier = null; // true = D maintenue, false = E maintenue, null sinon
-  var derniereCellule = null; // cellule sous le curseur, pour peindre dès l'appui sur la touche
+  // Pavé tactile : le mode « Dessiner » (touche D ou bouton) fait naître les
+  // cellules sous le curseur, le mode « Effacer » (touche E ou bouton) les efface,
+  // sans cliquer ni maintenir de touche (sous Linux, le pavé tactile est bloqué
+  // tant qu'une touche est enfoncée). Même touche ou Échap pour revenir au normal.
+  var pinceau = null; // true = mode Dessiner, false = mode Effacer, null = normal
+  var derniereCellule = null; // cellule sous le curseur, pour peindre dès l'activation
+  var boutonsPinceau = document.querySelectorAll("[data-pinceau]");
+
+  function choisirPinceau(valeur) {
+    pinceau = valeur;
+    var nom = valeur === true ? "dessiner" : valeur === false ? "effacer" : "normal";
+    boutonsPinceau.forEach(function (b) {
+      var actif = b.dataset.pinceau === nom;
+      b.classList.toggle("actif", actif);
+      b.setAttribute("aria-pressed", String(actif));
+    });
+    canvas.classList.toggle("mode-pinceau", valeur !== null);
+    if (valeur !== null) peindre(derniereCellule, valeur);
+  }
+  boutonsPinceau.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var v = b.dataset.pinceau;
+      choisirPinceau(v === "dessiner" ? true : v === "effacer" ? false : null);
+    });
+  });
 
   function peindre(cellule, valeur) {
     if (cellule && grille[cellule.l] && cellule.c < grille[cellule.l].length && grille[cellule.l][cellule.c] !== valeur) {
@@ -126,7 +147,9 @@
       dessiner();
       return;
     }
-    peinture = (e.button === 2 || e.shiftKey) ? false : !grille[cellule.l][cellule.c];
+    if (e.button === 2 || e.shiftKey) peinture = false;
+    else if (pinceau !== null) peinture = pinceau;
+    else peinture = !grille[cellule.l][cellule.c];
     canvas.setPointerCapture(e.pointerId);
     grille[cellule.l][cellule.c] = peinture;
     dessiner();
@@ -136,7 +159,7 @@
     var cellule = celluleSous(e);
     derniereCellule = cellule;
     if (peinture !== null) peindre(cellule, peinture);
-    else if (pinceauClavier !== null) peindre(cellule, pinceauClavier);
+    else if (pinceau !== null) peindre(cellule, pinceau);
   });
   canvas.addEventListener("pointerleave", function () { derniereCellule = null; });
 
@@ -241,17 +264,13 @@
       etape();
     } else if (e.key === "Escape") {
       choisirMotif(null);
-    } else if ((e.key === "d" || e.key === "D" || e.key === "e" || e.key === "E") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      choisirPinceau(null);
+    } else if ((e.key === "d" || e.key === "D" || e.key === "e" || e.key === "E") && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
-      pinceauClavier = e.key.toLowerCase() === "d";
-      peindre(derniereCellule, pinceauClavier);
+      var dessin = e.key.toLowerCase() === "d";
+      choisirPinceau(pinceau === dessin ? null : dessin);
     }
   });
-  document.addEventListener("keyup", function (e) {
-    var k = e.key.toLowerCase();
-    if ((k === "d" && pinceauClavier === true) || (k === "e" && pinceauClavier === false)) pinceauClavier = null;
-  });
-  window.addEventListener("blur", function () { pinceauClavier = null; });
 
   document.addEventListener("themechange", function () {
     lireCouleurs();

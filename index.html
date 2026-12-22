@@ -8,7 +8,7 @@
   <meta name="description" content="Le Jeu de la vie de John Conway : une grille de cellules qui naissent, survivent ou meurent selon quatre règles simples.">
   <!-- Applique le thème enregistré avant l'affichage, pour éviter un flash de couleurs -->
   <script>try { var t = localStorage.getItem("theme"); if (["light", "dark", "violet", "vert", "orange"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -69,6 +69,13 @@
         </label>
       </div>
 
+      <div class="pinceaux" role="group" aria-label="Pinceau">
+        <span class="pinceaux-titre">Pinceau :</span>
+        <button type="button" class="chip-btn actif" data-pinceau="normal" aria-pressed="true">👆 Normal</button>
+        <button type="button" class="chip-btn" data-pinceau="dessiner" aria-pressed="false">✏️ Dessiner <kbd>D</kbd></button>
+        <button type="button" class="chip-btn" data-pinceau="effacer" aria-pressed="false">🧽 Effacer <kbd>E</kbd></button>
+      </div>
+
       <canvas id="grille" aria-label="Grille du Jeu de la vie"></canvas>
 
       <ul class="chips stats">
@@ -81,7 +88,7 @@
       </p>
 
       <p class="aide aide-souris">
-        <kbd>Clic</kbd> dessiner ou effacer une cellule (on peut glisser) · <kbd>Clic droit</kbd> ou <kbd>Maj</kbd>+<kbd>Clic</kbd> effacer · <kbd>D</kbd> maintenue dessiner sous le curseur · <kbd>E</kbd> maintenue effacer sous le curseur · <kbd>Espace</kbd> lancer/pause · <kbd>→</kbd> une étape · <kbd>Échap</kbd> annuler le motif
+        <kbd>Clic</kbd> dessiner ou effacer une cellule (on peut glisser) · <kbd>Clic droit</kbd> ou <kbd>Maj</kbd>+<kbd>Clic</kbd> effacer · <kbd>D</kbd> mode Dessiner et <kbd>E</kbd> mode Effacer : il suffit de passer le curseur sur la grille, sans cliquer (même touche ou <kbd>Échap</kbd> pour arrêter) · <kbd>Espace</kbd> lancer/pause · <kbd>→</kbd> une étape · <kbd>Échap</kbd> annuler le motif ou le pinceau
       </p>
       <p class="aide aide-tactile">
         Touche une cellule pour la faire naître ou l'effacer, ou glisse le doigt pour dessiner. Pour faire défiler la page, touche en dehors de la grille.
@@ -134,6 +141,6 @@
 
   <script src="vie.js"></script>
   <script src="theme.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
