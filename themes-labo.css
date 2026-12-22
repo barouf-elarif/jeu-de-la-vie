@@ -132,6 +132,10 @@ html[data-theme="yinyang"] .hero {
 }
 html[data-theme="yinyang"] .hero .btn { background: #fff; color: #000; }
 html[data-theme="yinyang"] .hero .btn:hover { background: #ddd; }
+/* Le bouton « Construire un yin-yang » n'existe qu'avec ce thème */
+html:not([data-theme="yinyang"]) #construire-yinyang { display: none; }
+html[data-theme="yinyang"] #construire-yinyang { background: #111; color: #fff; }
+html[data-theme="yinyang"] #construire-yinyang:hover { background: #3a3a3a; }
 html[data-theme="yinyang"] .card h2 { border-image: linear-gradient(90deg, #000 50%, #bbb 50%) 1; }
 
 /* ---------- Abysses : la lumière qui s'éteint au fond de la mer ---------- */
