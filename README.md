@@ -2,6 +2,11 @@
 
 Le Jeu de la vie de John Conway (1970), en page web (HTML, CSS et JavaScript), avec le même style que mes autres sites.
 
+## Liens
+
+- Mon site : https://barouf-elarif.github.io/stage-at-vev/
+- Le Jeu de la vie sur Wikipédia : https://fr.wikipedia.org/wiki/Jeu_de_la_vie
+
 ## Les règles
 
 La grille est faite de cellules vivantes ou mortes. À chaque génération, on compte les 8 voisines de chaque cellule :
