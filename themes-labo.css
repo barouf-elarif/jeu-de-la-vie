@@ -102,7 +102,7 @@ html[data-theme="plage"] .card h2 { border-image: linear-gradient(90deg, #0e9aa7
 
 /* ---------- Yin et yang : noir et blanc, l'équilibre ---------- */
 html[data-theme="yinyang"] {
-  --vivantes: #111111, #555555, #888888, #2b2b2b, #6e6e6e;
+  --vivantes: #000000; /* une seule couleur : noir, sur la grille blanche */
   --navy: #0d0d0d;
   --navy-light: #2a2a2a;
   --accent: #111111;

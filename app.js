@@ -307,7 +307,7 @@
         var p = cellules[i];
         grille[p.l][p.c] = true;
         teinteDe(p.l, p.c);
-        teintes[p.l][p.c] = 0; // première couleur du thème : noir franc
+        teintes[p.l][p.c] = 0;
       }
       dessiner();
       construction = i < cellules.length ? requestAnimationFrame(suite) : null;
