@@ -2,8 +2,8 @@
 (function () {
   "use strict";
 
-  var LIGNES = 50;
-  var COLONNES = 80;
+  var LIGNES = 60;
+  var COLONNES = 60;
 
   var grille = Vie.grilleVide(LIGNES, COLONNES);
   var generation = 0;

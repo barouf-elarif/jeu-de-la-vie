@@ -233,8 +233,9 @@ main.container { padding-top: 36px; padding-bottom: 36px; }
 .reglage { display: flex; align-items: center; gap: 8px; font-size: .92rem; color: var(--muted); margin-left: 6px; }
 .reglage input { accent-color: var(--accent); }
 
+/* Grille carrée, centrée, jamais plus haute que l'écran */
 #grille {
-  display: block; width: 100%;
+  display: block; width: min(100%, 75vh); margin: 0 auto;
   border: 1px solid var(--border); border-radius: 6px;
   cursor: crosshair; touch-action: none;
 }
