@@ -4,7 +4,7 @@ Le Jeu de la vie de John Conway (1970), en page web (HTML, CSS et JavaScript), a
 
 ## Liens
 
-- Mon site : https://barouf-elarif.github.io/stage-at-vev/
+- Jouer en ligne : https://barouf-elarif.github.io/jeu-de-la-vie/
 - Le Jeu de la vie sur Wikipédia : https://fr.wikipedia.org/wiki/Jeu_de_la_vie
 
 ## Les règles
