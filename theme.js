@@ -2,7 +2,7 @@
 // « Automatique » suit le mode clair ou sombre de l'appareil.
 (function () {
   "use strict";
-  var THEMES = ["light", "dark", "violet", "vert", "orange"];
+  var THEMES = ["light", "dark", "violet", "vert", "orange", "noel", "couchant", "plage", "yinyang"];
   var menu = document.querySelector(".theme-menu");
   var boutons = document.querySelectorAll("[data-theme-choice]");
 
@@ -25,8 +25,26 @@
     b.addEventListener("click", function () {
       appliquer(b.dataset.themeChoice);
       menu.open = false;
+      ouvrirLabo(false);
     });
   });
+
+  // Laboratoire : le flacon 🧪 en bas à droite ouvre et ferme le panneau
+  var laboBtn = document.querySelector(".labo-btn");
+  var laboPanneau = document.querySelector(".labo-panel");
+  function ouvrirLabo(ouvert) {
+    if (!laboPanneau) return;
+    laboPanneau.hidden = !ouvert;
+    laboBtn.setAttribute("aria-expanded", String(ouvert));
+  }
+  if (laboBtn) {
+    laboBtn.addEventListener("click", function (e) { e.stopPropagation(); ouvrirLabo(laboPanneau.hidden); });
+    document.querySelector(".labo-close").addEventListener("click", function () { ouvrirLabo(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") ouvrirLabo(false); });
+    document.addEventListener("click", function (e) {
+      if (!laboPanneau.hidden && !laboPanneau.contains(e.target) && e.target !== laboBtn) ouvrirLabo(false);
+    });
+  }
 
   // Ferme le menu quand on clique ailleurs
   document.addEventListener("click", function (e) {
