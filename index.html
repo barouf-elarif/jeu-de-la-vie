@@ -8,7 +8,7 @@
   <meta name="description" content="Le Jeu de la vie de John Conway : une grille de cellules qui naissent, survivent ou meurent selon quatre règles simples.">
   <!-- Applique le thème enregistré avant l'affichage, pour éviter un flash de couleurs -->
   <script>try { var t = localStorage.getItem("theme"); if (["light", "dark", "violet", "vert", "orange", "abysses", "craie", "futuriste", "noel", "couchant", "plage", "yinyang"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <link rel="stylesheet" href="themes-labo.css?v=7">
 </head>
 <body>
@@ -90,9 +90,10 @@
         <button type="button" class="chip-btn equipe-btn" data-equipe="2" aria-pressed="false"><i class="pastille equipe-2"></i>Oranges <kbd>2</kbd></button>
       </div>
 
+      <p class="message-fin" id="message-fin" role="status" hidden><strong>Fin détectée</strong> <span></span></p>
+
       <canvas id="grille" aria-label="Grille du Jeu de la vie"></canvas>
 
-      <p class="message-fin" id="message-fin" role="status" hidden><strong>Fin détectée</strong> <span></span></p>
 
       <ul class="chips stats">
         <li>Génération : <strong id="generation">0</strong></li>
@@ -210,6 +211,6 @@
 
   <script src="vie.js?v=2"></script>
   <script src="theme.js?v=3"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

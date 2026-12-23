@@ -350,10 +350,16 @@
 
     if (message && !finSignalee) {
       finSignalee = true;
-      messageFin.querySelector("span").textContent = message;
-      messageFin.hidden = false;
+      afficherMessage("Fin détectée", message);
       if (enCours) basculer();
     }
+  }
+
+  // Message au-dessus de la grille (fin détectée, grille vide…)
+  function afficherMessage(titre, texte) {
+    messageFin.querySelector("strong").textContent = titre;
+    messageFin.querySelector("span").textContent = texte;
+    messageFin.hidden = false;
   }
 
   // À appeler quand la grille change autrement que par une génération :
@@ -383,6 +389,11 @@
 
   function basculer() {
     arreterConstruction(); // on fige le yin-yang s'il était en train de se dessiner
+    // Grille vide : rien ne peut naître, on explique au lieu de lancer pour rien
+    if (!enCours && Vie.population(grille) === 0) {
+      afficherMessage("Grille vide", "Dessine des cellules, pose un motif ou clique sur « Aléatoire », puis relance.");
+      return;
+    }
     enCours = !enCours;
     boutonLecture.textContent = enCours ? "⏸ Pause" : "▶ Lancer";
     boutonLecture.classList.toggle("en-cours", enCours);
