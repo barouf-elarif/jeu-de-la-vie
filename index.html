@@ -8,13 +8,19 @@
   <meta name="description" content="Le Jeu de la vie de John Conway : une grille de cellules qui naissent, survivent ou meurent selon quatre règles simples.">
   <!-- Applique le thème enregistré avant l'affichage, pour éviter un flash de couleurs -->
   <script>try { var t = localStorage.getItem("theme"); if (["light", "dark", "violet", "vert", "orange", "abysses", "craie", "futuriste", "noel", "couchant", "plage", "yinyang", "microscope", "volcan", "banquise", "pixel", "galaxie", "arcenciel", "extraterrestre"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=8">
+  <script>try { var zs = Number(localStorage.getItem("zoom-site")); if (zs > 0 && zs !== 1) { document.documentElement.style.zoom = zs; document.documentElement.style.setProperty("--zoom-site", zs); } } catch (e) {}</script>
+  <link rel="stylesheet" href="style.css?v=9">
   <link rel="stylesheet" href="themes-labo.css?v=8">
 </head>
 <body>
 
   <header class="hero">
     <div class="container barre-haut">
+      <div class="zoom-site" role="group" aria-label="Taille du site">
+        <button type="button" id="site-moins" aria-label="Dézoomer le site" title="Dézoomer le site">−</button>
+        <button type="button" class="site-niveau" id="site-niveau" title="Taille du site (cliquer pour revenir à 100 %)">100 %</button>
+        <button type="button" id="site-plus" aria-label="Zoomer le site" title="Zoomer le site">+</button>
+      </div>
       <details class="theme-menu">
         <summary><span aria-hidden="true">🎨</span>Thème</summary>
         <div class="theme-list">
@@ -31,7 +37,7 @@
       <p class="tag">Automate cellulaire · John Conway, 1970</p>
       <h1>Jeu de la vie</h1>
       <p class="subtitle">Quatre règles, une infinité de formes</p>
-      <a class="btn" href="#jeu">Lancer la simulation</a>
+      <a class="btn" href="#jeu" id="lancer-haut">▶ Lancer la simulation</a>
     </div>
   </header>
 
@@ -274,6 +280,6 @@
   <script src="vie.js?v=3"></script>
   <script src="theme.js?v=5"></script>
   <script src="succes.js"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

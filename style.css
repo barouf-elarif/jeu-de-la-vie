@@ -120,7 +120,16 @@ body {
   color: #fff;
   padding: 24px 0 60px;
 }
-.barre-haut { display: flex; justify-content: flex-end; margin-bottom: 30px; }
+.barre-haut { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 30px; }
+/* Zoom du site : même allure que le bouton « Thème » */
+.zoom-site { display: flex; align-items: center; height: 28px; border: 1px solid rgba(255,255,255,.35); border-radius: 5px; overflow: hidden; }
+.zoom-site button {
+  height: 100%; background: none; border: none; color: #fff; font: inherit; font-size: .85rem; font-weight: 600;
+  padding: 0 9px; cursor: pointer;
+}
+.zoom-site button:hover:not(:disabled) { background: rgba(255,255,255,.12); }
+.zoom-site button:disabled { opacity: .4; cursor: not-allowed; }
+.zoom-site .site-niveau { min-width: 52px; font-variant-numeric: tabular-nums; border-left: 1px solid rgba(255,255,255,.25); border-right: 1px solid rgba(255,255,255,.25); }
 .tag {
   display: inline-block;
   font-size: .8rem;
@@ -243,7 +252,8 @@ main.container { padding-top: 36px; padding-bottom: 36px; }
 
 /* Grille carrée, centrée, jamais plus haute que l'écran */
 #grille {
-  display: block; width: min(100%, 75vh); margin: 0 auto;
+  /* 75vh compte aussi le zoom du site : on le compense pour garder une grille à la bonne taille */
+  display: block; width: min(100%, calc(75vh / var(--zoom-site, 1))); margin: 0 auto;
   border: 1px solid var(--border); border-radius: 6px;
   cursor: crosshair; touch-action: none;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
@@ -536,3 +546,6 @@ html[data-theme="extraterrestre"] .hero {
 html[data-theme="extraterrestre"] .hero h1 { text-shadow: 0 0 14px rgba(57, 255, 136, .55); }
 /* Texte sombre sur le vert fluo, pour rester lisible */
 html[data-theme="extraterrestre"] :is(.btn, .bouton.principal, .chip-btn.actif, .pinceaux .chip-btn.actif, .equipes .chip-btn.actif) { color: #0b0718; }
+
+.secret-bulle span { flex: 1 1 260px; text-align: center; }
+.secret-bulle button[hidden] { display: none; }

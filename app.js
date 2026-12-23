@@ -102,7 +102,7 @@
   // (devicePixelRatio) pour que la grille reste nette sur les écrans haute définition.
   function redimensionner() {
     var largeur = canvas.clientWidth;
-    var ratio = window.devicePixelRatio || 1;
+    var ratio = (window.devicePixelRatio || 1) * Math.max(1, zoomSite || 1);
     canvas.width = Math.round(largeur * ratio);
     canvas.height = canvas.width; // grille carrée
     dessiner();
@@ -342,22 +342,43 @@
       try { localStorage.setItem("jdlv-secrets", JSON.stringify(secrets)); } catch (e) {}
       majSecret();
     }
+    var ancienne = document.querySelector(".secret-bulle");
+    if (ancienne) ancienne.remove();
     var bulle = document.createElement("div");
     bulle.className = "secret-bulle";
     bulle.setAttribute("role", "status");
-    bulle.textContent = nouveau ? "🛸 Tu as trouvé l'OVNI ! Thème 👽 Extraterrestre débloqué" : "🛸 Coucou, c'est encore l'OVNI !";
-    if (nouveau) {
-      var essayer = document.createElement("button");
-      essayer.type = "button";
-      essayer.textContent = "L'essayer maintenant";
-      essayer.addEventListener("click", function () {
+    var texte = document.createElement("span");
+    bulle.appendChild(texte);
+    var bouton = document.createElement("button");
+    bouton.type = "button";
+    bulle.appendChild(bouton);
+
+    var precedent = null;
+    try { precedent = localStorage.getItem("theme"); } catch (e) {}
+    if (precedent === "extraterrestre") {
+      texte.textContent = "🛸 Coucou, c'est encore l'OVNI ! Tu as déjà son thème 👽 Extraterrestre.";
+      bouton.hidden = true;
+    } else if (nouveau) {
+      // Découverte : on met le thème tout de suite, pour qu'on voie bien ce qu'on a gagné
+      document.getElementById("theme-secret").click();
+      texte.textContent = "🛸 Tu as trouvé l'OVNI ! Le thème secret 👽 Extraterrestre est débloqué (Laboratoire 🧪 › Secret).";
+      bouton.textContent = "Revenir à mon thème";
+      bouton.addEventListener("click", function () {
+        var choix = document.querySelector('[data-theme-choice="' + (precedent || "auto") + '"]') ||
+                    document.querySelector('[data-theme-choice="auto"]');
+        choix.click();
+        bulle.remove();
+      });
+    } else {
+      texte.textContent = "🛸 Tu as déjà trouvé l'OVNI : son thème 👽 Extraterrestre est dans le Laboratoire 🧪.";
+      bouton.textContent = "Le mettre";
+      bouton.addEventListener("click", function () {
         document.getElementById("theme-secret").click();
         bulle.remove();
       });
-      bulle.appendChild(essayer);
     }
     document.body.appendChild(bulle);
-    setTimeout(function () { bulle.remove(); }, 7000);
+    setTimeout(function () { bulle.remove(); }, 12000);
   }
 
   function dessiner() {
@@ -1628,9 +1649,9 @@
       avancerDUneEtape();
     } else if (e.key === "ArrowLeft") {
       retour();
-    } else if (e.key === "+" || e.key === "=") {
+    } else if ((e.key === "+" || e.key === "=") && !e.ctrlKey && !e.metaKey) {
       zoomer(1);
-    } else if (e.key === "-") {
+    } else if (e.key === "-" && !e.ctrlKey && !e.metaKey) {
       zoomer(-1);
     } else if (e.key === "0" && !e.ctrlKey && !e.metaKey) {
       reinitialiserVue();
@@ -1649,6 +1670,40 @@
     }
   });
 
+  // Le gros bouton « Lancer la simulation » du haut : descend jusqu'à la grille ET lance
+  document.getElementById("lancer-haut").addEventListener("click", function (e) {
+    e.preventDefault();
+    document.getElementById("jeu").scrollIntoView({ behavior: "smooth" });
+    if (!enCours) basculer();
+  });
+
+  // --- Zoom du site entier (boutons − / + en haut de la page) ---------------------
+  // On change la propriété CSS « zoom » de la page ; le choix est retenu.
+  var ZOOMS_SITE = [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5];
+  var zoomSite = 1;
+  try { zoomSite = Number(localStorage.getItem("zoom-site")) || 1; } catch (e) {}
+  if (ZOOMS_SITE.indexOf(zoomSite) < 0) zoomSite = 1;
+
+  function appliquerZoomSite() {
+    document.documentElement.style.zoom = zoomSite === 1 ? "" : String(zoomSite);
+    document.documentElement.style.setProperty("--zoom-site", String(zoomSite));
+    document.getElementById("site-niveau").textContent = Math.round(zoomSite * 100) + " %";
+    document.getElementById("site-moins").disabled = zoomSite === ZOOMS_SITE[0];
+    document.getElementById("site-plus").disabled = zoomSite === ZOOMS_SITE[ZOOMS_SITE.length - 1];
+    try { localStorage.setItem("zoom-site", String(zoomSite)); } catch (e) {}
+    redimensionner();
+    dessinerCourbe();
+  }
+  function changerZoomSite(sens) {
+    var i = ZOOMS_SITE.indexOf(zoomSite) + sens;
+    if (i < 0 || i >= ZOOMS_SITE.length) return;
+    zoomSite = ZOOMS_SITE[i];
+    appliquerZoomSite();
+  }
+  document.getElementById("site-moins").addEventListener("click", function () { changerZoomSite(-1); });
+  document.getElementById("site-plus").addEventListener("click", function () { changerZoomSite(1); });
+  document.getElementById("site-niveau").addEventListener("click", function () { zoomSite = 1; appliquerZoomSite(); });
+
   document.addEventListener("themechange", function () {
     lireCouleurs();
     dessiner();
@@ -1663,5 +1718,5 @@
   afficherDefis();
   majSecret();
   majZoom();
-  redimensionner();
+  appliquerZoomSite(); // redessine aussi la grille
 })();
