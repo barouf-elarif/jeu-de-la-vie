@@ -106,7 +106,7 @@ html[data-theme="yinyang"] {
   --navy-light: #2a2a2a;
   --accent: #ffffff;
   --accent-hover: #dddddd;
-  --bg: #f4f4f4;
+  --bg: #ffffff; /* arrière-plan blanc */
   --card: #0d0d0d; /* cartes au premier plan en noir */
   --text: #e6e6e6;
   --muted: #a8a8a8;
