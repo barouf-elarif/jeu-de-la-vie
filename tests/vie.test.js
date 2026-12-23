@@ -98,6 +98,40 @@ var TESTS = (function () {
              Vie.importer({ jeu: "jeu-de-la-vie", taille: 3, cellules: [[5, 0, 1]] }) === null &&
              Vie.importer({ jeu: "jeu-de-la-vie", taille: 3, cellules: [[0, 0, 7]] }) === null;
     },
+    "motifs : le pulsar revient au bout de 3 générations": function () {
+      var g = Vie.grilleVide(17, 17);
+      Vie.placerMotif(g, "Pulsar", 2, 2);
+      var depart = Vie.empreinte(g);
+      for (var i = 0; i < 3; i++) g = Vie.generationSuivante(g, false);
+      return Vie.population(g) === 48 && Vie.empreinte(g) === depart;
+    },
+    "motifs : le pentadécathlon revient au bout de 15 générations": function () {
+      var g = Vie.grilleVide(20, 20);
+      Vie.placerMotif(g, "Pentadécathlon", 8, 5);
+      var depart = Vie.empreinte(g);
+      for (var i = 0; i < 15; i++) g = Vie.generationSuivante(g, false);
+      return Vie.empreinte(g) === depart;
+    },
+    "motifs : le diehard disparaît après 130 générations": function () {
+      var g = Vie.grilleVide(60, 60);
+      Vie.placerMotif(g, "Diehard", 28, 26);
+      for (var i = 0; i < 129; i++) g = Vie.generationSuivante(g, false);
+      var encore = Vie.population(g) > 0;
+      g = Vie.generationSuivante(g, false);
+      return encore && Vie.population(g) === 0;
+    },
+    "rotation : 4 quarts de tour redonnent le motif": function () {
+      return egales(Vie.cellulesMotif("Gland", 4), Vie.cellulesMotif("Gland", 0));
+    },
+    "rotation : un clignotant tourné est vertical": function () {
+      return egales(Vie.cellulesMotif("Clignotant", 1), [[0, 0], [1, 0], [2, 0]]);
+    },
+    "rotation : un planeur tourné reste un planeur": function () {
+      var g = Vie.grilleVide(12, 12);
+      Vie.placerMotif(g, "Planeur", 4, 4, 1, 1);
+      for (var i = 0; i < 4; i++) g = Vie.generationSuivante(g, true);
+      return Vie.population(g) === 5;
+    },
     "la grille d'origine n'est pas modifiée": function () {
       var g = grilleDepuis("..... .###. .....");
       var copie = JSON.stringify(g);

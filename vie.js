@@ -161,15 +161,46 @@ var Vie = (function () {
       [2, 20], [3, 20], [4, 20], [2, 21], [3, 21], [4, 21], [1, 22], [5, 22],
       [0, 24], [1, 24], [5, 24], [6, 24],
       [2, 34], [3, 34], [2, 35], [3, 35]
-    ]
+    ],
+    "Pulsar": (function () {
+      // 4 groupes de 3 en ligne et 4 en colonne, symétriques : 48 cellules, période 3
+      var cellules = [];
+      [0, 5, 7, 12].forEach(function (a) {
+        [2, 3, 4, 8, 9, 10].forEach(function (b) {
+          cellules.push([a, b]); // morceaux horizontaux
+          cellules.push([b, a]); // morceaux verticaux
+        });
+      });
+      return cellules;
+    })(),
+    "Pentadécathlon": [
+      [0, 2], [0, 7],
+      [1, 0], [1, 1], [1, 3], [1, 4], [1, 5], [1, 6], [1, 8], [1, 9],
+      [2, 2], [2, 7]
+    ],
+    "R-pentomino": [[0, 1], [0, 2], [1, 0], [1, 1], [2, 1]],
+    "Gland": [[0, 1], [1, 3], [2, 0], [2, 1], [2, 4], [2, 5], [2, 6]],
+    "Diehard": [[0, 6], [1, 0], [1, 1], [2, 1], [2, 5], [2, 6], [2, 7]]
   };
 
+  // Les cellules du motif « nom » tournées de « quarts » quarts de tour
+  // (sens des aiguilles d'une montre), recalées pour commencer en (0, 0).
+  // Tourner d'un quart de tour : (ligne, colonne) devient (colonne, hauteur - 1 - ligne).
+  function cellulesMotif(nom, quarts) {
+    var cellules = MOTIFS[nom].map(function (p) { return [p[0], p[1]]; });
+    for (var q = 0; q < ((quarts || 0) % 4 + 4) % 4; q++) {
+      var hauteur = 1 + Math.max.apply(null, cellules.map(function (p) { return p[0]; }));
+      cellules = cellules.map(function (p) { return [p[1], hauteur - 1 - p[0]]; });
+    }
+    return cellules;
+  }
+
   // Place le motif « nom » avec son coin haut-gauche en (ligne, colonne),
-  // pour l'équipe donnée (1 par défaut)
-  function placerMotif(grille, nom, ligne, colonne, equipe) {
+  // pour l'équipe donnée (1 par défaut), tourné de « quarts » quarts de tour
+  function placerMotif(grille, nom, ligne, colonne, equipe, quarts) {
     var lignes = grille.length;
     var colonnes = grille[0].length;
-    MOTIFS[nom].forEach(function (p) {
+    cellulesMotif(nom, quarts).forEach(function (p) {
       grille[(ligne + p[0]) % lignes][(colonne + p[1]) % colonnes] = equipe || 1;
     });
   }
@@ -185,6 +216,7 @@ var Vie = (function () {
     exporter: exporter,
     importer: importer,
     MOTIFS: MOTIFS,
+    cellulesMotif: cellulesMotif,
     placerMotif: placerMotif
   };
 })();

@@ -36,6 +36,8 @@ Ouvrir `index.html` dans un navigateur. Rien à installer. La page marche aussi 
 | « Effacer » | Vider la grille |
 | « Deux équipes » | Cellules bleues et oranges ; 1 / 2 ou les boutons choisissent l'équipe du pinceau |
 | « Bords reliés » | La grille fait le tour (le bord droit touche le gauche, le haut touche le bas) |
+| Zoom − / + (ou + / −, ou pincer le pavé tactile) | Agrandir la grille ; flèches à l'écran, Maj + flèches ou glisser à deux doigts pour se déplacer, 0 pour revoir toute la grille |
+| ↻ Tourner (ou R) | Faire pivoter le motif choisi avant de le poser (un aperçu suit le curseur) |
 | Liste « Taille » | Grille carrée de 20 × 20 à 100 × 100 (30 × 30 par défaut sur téléphone, 60 × 60 sur ordinateur) |
 | Curseur « Vitesse » | De 1 à 30 générations par seconde |
 | Menu « Thème » | Automatique, clair, sombre, violet, vert ou orange |
@@ -46,6 +48,11 @@ Ouvrir `index.html` dans un navigateur. Rien à installer. La page marche aussi 
 - **Retour en arrière** : avant chaque changement, la grille est mémorisée (jusqu'à 200 fois).
 - **Courbe de la population** : un graphique sous la grille montre la population (ou celle de chaque équipe) sur les 200 dernières générations. Survoler la courbe affiche les valeurs.
 - **Détection de fin** : quand la grille ne bouge plus, se répète ou se vide, le jeu se met en pause et le dit (par exemple « La grille se répète toutes les 2 générations »).
+- **Jeux** :
+  - *Bataille à deux joueurs* : chacun place ses cellules en secret sur sa moitié de la grille (10, 20 ou 30 cellules), puis on lance ; après 100 générations, l'équipe qui a le plus de cellules gagne.
+  - *Défis* : Voyageur, Explosion, Nature morte, Longue vie et Conquête, avec un nombre limité de cellules ; les défis réussis sont cochés.
+- **Plus de motifs** : Pulsar, Pentadécathlon, R-pentomino, Gland et Diehard, et chaque motif peut être tourné.
+- **Zoom** et **image** : zoomer sur les grandes grilles, et télécharger une image PNG de la grille.
 - **Sauvegardes** : garder ses dessins dans le navigateur, ou les télécharger dans un fichier `.json` pour les rouvrir ailleurs.
 
 ## Organisation du code

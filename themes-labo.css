@@ -247,6 +247,214 @@ html[data-theme="craie"] .theme-menu[open] summary { border-color: var(--accent)
 /* Futuriste : les cartes sont translucides, mais le panneau du labo doit rester lisible */
 html[data-theme="futuriste"] .labo-panel { background: #0b1122; backdrop-filter: blur(8px); }
 
+/* =====================================================================
+   Thèmes des Succès 🏆 : à débloquer en réussissant des défis (succes.js)
+   Microscope · Volcan · Banquise · Galaxie · Pixel rétro · Arc-en-ciel
+   ===================================================================== */
+
+/* ---------- Microscope : une goutte d'eau vue à la loupe ---------- */
+html[data-theme="microscope"] {
+  --navy: #0f3d2e;
+  --navy-light: #2f7a4f;
+  --accent: #3a9d5d;
+  --accent-hover: #2f8550;
+  --bg: #f1f8ec;
+  --card: #ffffff;
+  --text: #2b3a2f;
+  --muted: #637a68;
+  --border: #d6e8cf;
+  --heading: #0f3d2e;
+  --chip-bg: #e3f3dc;
+  --chip-text: #23663d;
+  --chip-hover: #d0ebc5;
+  --vivantes: #3a9d5d, #8bc34a, #c0ca33, #26a69a, #6d9f3a;
+  color-scheme: light;
+}
+/* La lentille ronde, avec des cellules qui flottent dedans */
+html[data-theme="microscope"] .hero {
+  background:
+    radial-gradient(circle at 84% 50%, transparent 0 96px, rgba(255, 255, 255, .55) 97px 104px, #0f3d2e 105px 112px, transparent 113px),
+    radial-gradient(14px 10px at 80% 38%, rgba(192, 202, 51, .8) 50%, transparent 60%),
+    radial-gradient(10px 10px at 88% 58%, rgba(139, 195, 74, .85) 50%, transparent 60%),
+    radial-gradient(18px 12px at 78% 64%, rgba(38, 166, 154, .7) 50%, transparent 60%),
+    radial-gradient(8px 8px at 90% 40%, rgba(255, 255, 255, .8) 50%, transparent 60%),
+    radial-gradient(circle at 84% 50%, #b9e4a8 0 96px, transparent 97px),
+    linear-gradient(135deg, #0f3d2e 0%, #2f7a4f 100%);
+}
+@media (max-width: 760px) { html[data-theme="microscope"] .hero { background: linear-gradient(135deg, #0f3d2e 0%, #2f7a4f 100%); } }
+html[data-theme="microscope"] .card h2 { border-image: linear-gradient(90deg, #3a9d5d, #c0ca33) 1; }
+
+/* ---------- Volcan : lave et charbon ---------- */
+html[data-theme="volcan"] {
+  --navy: #1a0a06;
+  --navy-light: #7a1a05;
+  --accent: #ff5a1f;
+  --accent-hover: #ff7a45;
+  --bg: #120b09;
+  --card: #1f1512;
+  --text: #f0dcd3;
+  --muted: #b39183;
+  --border: #3d2a23;
+  --heading: #ffe7dc;
+  --chip-bg: #3a1d12;
+  --chip-text: #ffb38f;
+  --chip-hover: #4d2717;
+  --vivantes: #ff3d00, #ff7a00, #ffc400, #e52b1a, #ff9e40;
+  color-scheme: dark;
+}
+/* Le cratère qui crache sa lave au bas de l'en-tête */
+html[data-theme="volcan"] .hero {
+  background:
+    radial-gradient(ellipse 30% 60% at 80% 115%, rgba(255, 196, 0, .9), rgba(255, 90, 31, .6) 40%, transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 120%, rgba(229, 43, 26, .55), transparent 70%),
+    linear-gradient(180deg, #1a0a06 0%, #3b0f05 60%, #7a1a05 100%);
+  border-bottom: 3px solid #ff5a1f;
+}
+html[data-theme="volcan"] .hero h1 { text-shadow: 0 0 18px rgba(255, 90, 31, .6); }
+html[data-theme="volcan"] .tag { background: rgba(255, 90, 31, .15); color: #ffc9b0; }
+html[data-theme="volcan"] .card h2 { border-image: linear-gradient(90deg, #ffc400, #ff5a1f, #e52b1a) 1; }
+
+/* ---------- Banquise : glace et neige ---------- */
+html[data-theme="banquise"] {
+  --navy: #1e4f7a;
+  --navy-light: #5fa8d3;
+  --accent: #2f86c9;
+  --accent-hover: #236fa8;
+  --bg: #f2f8fc;
+  --card: #ffffff;
+  --text: #24384a;
+  --muted: #607589;
+  --border: #d4e6f2;
+  --heading: #163c5c;
+  --chip-bg: #e2f0fa;
+  --chip-text: #1e5f93;
+  --chip-hover: #cde4f5;
+  --vivantes: #2f86c9, #5fa8d3, #9fd3f0, #1e4f7a, #7fc4e6;
+  color-scheme: light;
+}
+/* Ciel polaire, flocons, et la glace en bas */
+html[data-theme="banquise"] .hero {
+  background:
+    linear-gradient(170deg, transparent 0 82%, rgba(255, 255, 255, .95) 82.5%, #e6f4fb 100%),
+    radial-gradient(3px 3px at 12% 25%, #fff 45%, transparent 55%),
+    radial-gradient(2px 2px at 30% 60%, #fff 45%, transparent 55%),
+    radial-gradient(3px 3px at 52% 20%, #fff 45%, transparent 55%),
+    radial-gradient(2px 2px at 70% 45%, #fff 45%, transparent 55%),
+    radial-gradient(3px 3px at 86% 22%, #fff 45%, transparent 55%),
+    linear-gradient(180deg, #1e4f7a 0%, #3f88bd 60%, #8cc8e8 100%);
+}
+html[data-theme="banquise"] .tag { background: rgba(255, 255, 255, .2); }
+html[data-theme="banquise"] .card h2 { border-image: linear-gradient(90deg, #2f86c9, #9fd3f0) 1; }
+
+/* ---------- Galaxie : ciel étoilé violet et bleu nuit ---------- */
+html[data-theme="galaxie"] {
+  --navy: #0b0620;
+  --navy-light: #2a1250;
+  --accent: #b07cff;
+  --accent-hover: #c59dff;
+  --bg: #07051a;
+  --card: #120d2b;
+  --text: #ddd6f5;
+  --muted: #9a90c0;
+  --border: #2a2350;
+  --heading: #ffffff;
+  --chip-bg: #241a4d;
+  --chip-text: #d3baff;
+  --chip-hover: #2f2262;
+  --vivantes: #ffffff, #ff8ad8, #b07cff, #7cc6ff, #fff2a8;
+  color-scheme: dark;
+}
+html[data-theme="galaxie"] .hero {
+  background:
+    radial-gradient(2px 2px at 10% 20%, #fff 45%, transparent 55%),
+    radial-gradient(1px 1px at 22% 70%, #fff 45%, transparent 55%),
+    radial-gradient(2px 2px at 35% 35%, #ffd6f3 45%, transparent 55%),
+    radial-gradient(1px 1px at 48% 80%, #fff 45%, transparent 55%),
+    radial-gradient(2px 2px at 61% 15%, #fff 45%, transparent 55%),
+    radial-gradient(1px 1px at 73% 60%, #cfe8ff 45%, transparent 55%),
+    radial-gradient(2px 2px at 92% 30%, #fff 45%, transparent 55%),
+    radial-gradient(ellipse 45% 30% at 78% 50%, rgba(255, 138, 216, .35), transparent 70%),
+    radial-gradient(ellipse 35% 50% at 70% 40%, rgba(124, 198, 255, .25), transparent 70%),
+    linear-gradient(135deg, #0b0620 0%, #2a1250 100%);
+}
+html[data-theme="galaxie"] .hero h1 { text-shadow: 0 0 20px rgba(176, 124, 255, .55); }
+html[data-theme="galaxie"] .card h2 { border-image: linear-gradient(90deg, #7cc6ff, #b07cff, #ff8ad8) 1; }
+
+/* ---------- Pixel rétro : 4 verts, comme un vieil écran de console ---------- */
+html[data-theme="pixel"] {
+  --navy: #1e3a1c;
+  --navy-light: #3d6b2f;
+  --accent: #3d6b2f;
+  --accent-hover: #1e3a1c;
+  --bg: #b6c77e;
+  --card: #c8d78f;
+  --text: #1e3a1c;
+  --muted: #3d6b2f;
+  --border: #9fb46a;
+  --heading: #1e3a1c;
+  --chip-bg: #b6c77e;
+  --chip-text: #1e3a1c;
+  --chip-hover: #a6ba6e;
+  --vivantes: #1e3a1c, #3d6b2f;
+  color-scheme: light;
+}
+html[data-theme="pixel"] body { font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
+html[data-theme="pixel"] .hero {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .12) 0 2px, transparent 2px 4px),
+    #1e3a1c;
+  color: #c8d78f;
+}
+html[data-theme="pixel"] .card, html[data-theme="pixel"] .bouton, html[data-theme="pixel"] .chip-btn { border-radius: 0; }
+html[data-theme="pixel"] .card { border: 3px solid #1e3a1c; box-shadow: 4px 4px 0 #1e3a1c; }
+html[data-theme="pixel"] .card h2 { border-bottom: 3px dashed #1e3a1c; }
+
+/* ---------- Arc-en-ciel : le trophée final ---------- */
+html[data-theme="arcenciel"] {
+  --navy: #5f3dc4;
+  --navy-light: #e64980;
+  --accent: #7048e8;
+  --accent-hover: #5f3dc4;
+  --bg: #ffffff;
+  --card: #ffffff;
+  --text: #2e2a3a;
+  --muted: #6c6580;
+  --border: #ebe6f5;
+  --heading: #3b2a7a;
+  --chip-bg: #f1ecff;
+  --chip-text: #5f3dc4;
+  --chip-hover: #e3d9ff;
+  --vivantes: #e03131, #f76707, #fab005, #37b24d, #1c7ed6, #5f3dc4, #ae3ec9;
+  color-scheme: light;
+}
+html[data-theme="arcenciel"] .hero {
+  background: linear-gradient(135deg, #e03131 0%, #f76707 17%, #fab005 33%, #37b24d 50%, #1c7ed6 67%, #5f3dc4 83%, #ae3ec9 100%);
+}
+html[data-theme="arcenciel"] .hero h1 { text-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
+html[data-theme="arcenciel"] .tag { background: rgba(255, 255, 255, .22); }
+html[data-theme="arcenciel"] .card h2 { border-image: linear-gradient(90deg, #e03131, #fab005, #37b24d, #1c7ed6, #ae3ec9) 1; }
+
+/* ---------- Succès : thèmes verrouillés, compteur et bulle de déblocage ---------- */
+.labo-panel { max-height: calc(100vh - 110px); overflow-y: auto; }
+.succes-titre { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 0 4px; font-weight: 800; color: var(--heading); }
+.succes-compte { font-size: .85rem; font-weight: 600; color: var(--muted); }
+.labo-theme.verrouille {
+  flex-direction: column; align-items: flex-start; gap: 2px;
+  cursor: not-allowed; opacity: .7; border: 2px dashed var(--border); transform: none;
+}
+.labo-theme.verrouille:hover { transform: none; border-color: var(--border); }
+.labo-theme.verrouille small { font-size: .74rem; font-weight: 500; color: var(--muted); line-height: 1.25; }
+.succes-bulle {
+  position: fixed; left: 50%; bottom: 24px; z-index: 1300;
+  transform: translateX(-50%);
+  padding: 12px 20px; border-radius: 14px;
+  background: #1d1b26; color: #fff; font-weight: 700;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+  animation: succes-in .35s ease-out;
+}
+.succes-bulle small { display: block; font-weight: 500; opacity: .8; }
+@keyframes succes-in { from { opacity: 0; transform: translate(-50%, 16px); } }
+
 /* ---------- Laboratoire : flacon en bas à droite ---------- */
 .labo-btn {
   position: fixed; right: 18px; bottom: 18px; z-index: 1200;

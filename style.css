@@ -424,3 +424,59 @@ html[data-theme="dark"] .pastille.equipe-2, html[data-theme="abysses"] .pastille
 .aucune { color: var(--muted); font-size: .92rem; }
 .aucune[hidden] { display: none; }
 .fichiers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* --- Zoom ----------------------------------------------------------------------- */
+.zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+.zoom .chip-btn { background: var(--chip-bg); color: var(--chip-text); min-width: 36px; font-weight: 700; }
+.zoom .chip-btn:hover:not(:disabled) { background: var(--chip-hover); }
+.zoom .chip-btn:disabled { opacity: .4; cursor: not-allowed; }
+.zoom-niveau { min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); font-size: .92rem; }
+.deplacer { display: inline-flex; gap: 4px; margin-left: 8px; }
+.deplacer[hidden] { display: none; }
+
+/* Motif choisi : bouton Tourner */
+.motif-actif { margin: 0 0 12px; }
+.motif-actif .chip-btn { margin-left: 0; }
+.motif-actif #tourner-motif { margin-left: auto; }
+.motif-actif .chip-btn kbd { font-size: .75em; opacity: .75; }
+
+/* --- Bandeau d'une partie (bataille ou défi) --------------------------------------- */
+.partie {
+  margin: 0 0 16px; padding: 14px 16px; border-radius: 8px;
+  background: var(--chip-bg); border-left: 4px solid var(--accent);
+}
+.partie[hidden] { display: none; }
+.partie.gagne { border-left-color: #2e9d4f; }
+.partie.perdu { border-left-color: #c0262d; }
+.partie-titre { font-weight: 700; color: var(--heading); font-size: 1.05rem; }
+.partie-texte { color: var(--text); margin-top: 2px; }
+.partie-info { color: var(--muted); font-size: .9rem; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.partie-info:empty { display: none; }
+.partie-info.alerte { color: var(--heading); font-weight: 600; }
+.partie-info.alerte::before { content: "⚠️ "; }
+.partie-boutons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.partie-boutons .bouton:not(.principal) { background: var(--card); }
+
+/* Commandes désactivées pendant une partie */
+.reglage:has(:disabled) { opacity: .5; }
+.reglage select:disabled, .reglage input:disabled { cursor: not-allowed; }
+.liste-sauvegardes .chip-btn:disabled, .equipes .chip-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* --- Carte Jeux --------------------------------------------------------------------- */
+.jeu-lancer { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 12px 0 22px; }
+.defis { list-style: none; display: grid; gap: 10px; margin-top: 10px; }
+.defis li {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--bg); border-left: 4px solid var(--accent); border-radius: 4px; padding: 10px 14px;
+}
+.defis li > div { flex: 1; min-width: 0; }
+.defis strong { color: var(--heading); }
+.defis p { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+.reussi { margin-left: 8px; font-size: .8rem; font-weight: 700; color: var(--chip-text); background: var(--chip-bg); padding: 1px 8px; border-radius: 10px; }
+
+@media (max-width: 600px) {
+  .defis li { flex-wrap: wrap; }
+  .defis li .bouton { flex: 1 1 100%; }
+  .deplacer { margin-left: 0; }
+  .zoom .chip-btn, .deplacer .chip-btn { min-width: 44px; padding: 8px 10px; }
+}

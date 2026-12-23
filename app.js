@@ -35,12 +35,16 @@
   var enCours = false;
   var minuterie = null;
   var motifChoisi = null; // nom du motif à poser au prochain clic, ou null
+  var rotationMotif = 0;  // nombre de quarts de tour appliqués au motif choisi
 
   // Deux équipes : chaque cellule vivante vaut 1 (bleus) ou 2 (oranges).
   // Avec une seule équipe, on dessine toujours avec 1.
   var deuxEquipes = false;
   var equipePinceau = 1; // équipe utilisée pour dessiner quand il y a deux équipes
-  function equipeActive() { return deuxEquipes ? equipePinceau : 1; }
+  function equipeActive() {
+    if (partie) return partie.equipe; // pendant une partie, on pose les cellules de son équipe
+    return deuxEquipes ? equipePinceau : 1;
+  }
 
   function lireTailleEnregistree() {
     var t = null;
@@ -121,44 +125,133 @@
     return teintes[l][c];
   }
 
-  function dessiner() {
-    var cote = canvas.width / taille; // côté d'une cellule, en pixels réels
+  // --- Zoom et déplacement -------------------------------------------------------
+
+  // La « vue » est le carré de cellules affiché : il commence à la ligne l0 et à la
+  // colonne c0, et fait n cellules de côté. Sans zoom, n = taille (toute la grille).
+  var ZOOMS = [1, 1.5, 2, 3, 4, 6, 8];
+  var niveauZoom = 0;
+  var vue = { l0: 0, c0: 0, n: taille };
+
+  function borner(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+  function bornerVue() {
+    vue.n = Math.max(Math.min(6, taille), Math.min(taille, Math.round(taille / ZOOMS[niveauZoom])));
+    vue.l0 = borner(vue.l0, 0, taille - vue.n);
+    vue.c0 = borner(vue.c0, 0, taille - vue.n);
+  }
+
+  // Change le zoom en gardant la cellule (centreL, centreC) au même endroit de l'écran
+  function zoomer(sens, centreL, centreC) {
+    var nouveau = borner(niveauZoom + sens, 0, ZOOMS.length - 1);
+    if (nouveau === niveauZoom) return;
+    if (centreL === undefined) {
+      centreL = vue.l0 + vue.n / 2;
+      centreC = vue.c0 + vue.n / 2;
+    }
+    var fracL = (centreL - vue.l0) / vue.n;
+    var fracC = (centreC - vue.c0) / vue.n;
+    niveauZoom = nouveau;
+    bornerVue();
+    vue.l0 = Math.round(centreL - fracL * vue.n);
+    vue.c0 = Math.round(centreC - fracC * vue.n);
+    bornerVue();
+    majZoom();
+    dessiner();
+  }
+
+  function deplacer(dl, dc) {
+    var pas = Math.max(1, Math.round(vue.n / 4));
+    vue.l0 += dl * pas;
+    vue.c0 += dc * pas;
+    bornerVue();
+    dessiner();
+  }
+
+  function reinitialiserVue() {
+    niveauZoom = 0;
+    vue.l0 = 0;
+    vue.c0 = 0;
+    bornerVue();
+    majZoom();
+  }
+
+  function majZoom() {
+    document.getElementById("zoom-niveau").textContent = "×" + String(ZOOMS[niveauZoom]).replace(".", ",");
+    document.getElementById("zoom-moins").disabled = niveauZoom === 0;
+    document.getElementById("zoom-plus").disabled = niveauZoom === ZOOMS.length - 1;
+    document.getElementById("deplacer").hidden = niveauZoom === 0;
+    canvas.classList.toggle("zoome", niveauZoom > 0);
+  }
+
+  // Dessine une partie de la grille (n × n cellules à partir de (l0, c0)) sur un
+  // canvas carré de « cotePx » pixels. Sert pour l'écran et pour l'image téléchargée.
+  function peindreGrille(cx, cotePx, l0, c0, n) {
+    var cote = cotePx / n; // côté d'une cellule, en pixels
     // On vide d'abord : avec un fond semi-transparent (Futuriste), l'ancien dessin transparaîtrait
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = couleurs.morte;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    cx.clearRect(0, 0, cotePx, cotePx);
+    cx.fillStyle = couleurs.morte;
+    cx.fillRect(0, 0, cotePx, cotePx);
 
     if (teintes.length !== taille) teintes = [];
-    var n = couleurs.vivantes.length;
-    for (var l = 0; l < taille; l++) {
-      for (var c = 0; c < taille; c++) {
+    var nb = couleurs.vivantes.length;
+    var cachee = partie && partie.cacher; // bataille : l'équipe adverse est cachée pendant le placement
+    for (var l = l0; l < l0 + n; l++) {
+      for (var c = c0; c < c0 + n; c++) {
         var t = teinteDe(l, c);
-        if (t < 0) continue;
+        if (t < 0 || grille[l][c] === cachee) continue;
         if (deuxEquipes) {
           // Deux équipes : la couleur dit l'équipe, quel que soit le thème
-          ctx.fillStyle = grille[l][c] === 2 ? couleurs.equipe2 : couleurs.equipe1;
+          cx.fillStyle = grille[l][c] === 2 ? couleurs.equipe2 : couleurs.equipe1;
         } else {
-          ctx.fillStyle = couleurs.vivantes[t % n];
+          cx.fillStyle = couleurs.vivantes[t % nb];
         }
-        ctx.fillRect(c * cote, l * cote, cote, cote);
+        cx.fillRect((c - c0) * cote, (l - l0) * cote, cote, cote);
       }
     }
 
     // Les lignes de la grille, sauf si les cellules sont trop petites :
     // elles cacheraient alors les cellules.
-    var ratio = window.devicePixelRatio || 1;
+    var ratio = cx === ctx ? (window.devicePixelRatio || 1) : 1;
     if (cote / ratio >= 5) {
-      ctx.strokeStyle = couleurs.lignes;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (var i = 0; i <= taille; i++) {
+      cx.strokeStyle = couleurs.lignes;
+      cx.lineWidth = 1;
+      cx.beginPath();
+      for (var i = 0; i <= n; i++) {
         var p = Math.round(i * cote) + 0.5;
-        ctx.moveTo(p, 0);
-        ctx.lineTo(p, canvas.height);
-        ctx.moveTo(0, p);
-        ctx.lineTo(canvas.width, p);
+        cx.moveTo(p, 0);
+        cx.lineTo(p, cotePx);
+        cx.moveTo(0, p);
+        cx.lineTo(cotePx, p);
       }
-      ctx.stroke();
+      cx.stroke();
+    }
+  }
+
+  function dessiner() {
+    bornerVue();
+    peindreGrille(ctx, canvas.width, vue.l0, vue.c0, vue.n);
+    var cote = canvas.width / vue.n;
+
+    // Partie en cours : on grise ce qui est hors de la zone du joueur
+    if (partie && partie.zone && partie.phase === "placement") {
+      ctx.fillStyle = "rgba(120, 120, 120, 0.4)";
+      var zc0 = Math.max(partie.zone.c0, vue.c0) - vue.c0;
+      var zc1 = Math.min(partie.zone.c1 + 1, vue.c0 + vue.n) - vue.c0;
+      if (zc0 > 0) ctx.fillRect(0, 0, zc0 * cote, canvas.height);
+      if (zc1 < vue.n) ctx.fillRect(Math.max(0, zc1) * cote, 0, canvas.width - Math.max(0, zc1) * cote, canvas.height);
+    }
+
+    // Aperçu du motif choisi sous le curseur, en transparence
+    if (motifChoisi && derniereCellule) {
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = deuxEquipes ? (equipeActive() === 2 ? couleurs.equipe2 : couleurs.equipe1) : couleurs.vivante;
+      Vie.cellulesMotif(motifChoisi, rotationMotif).forEach(function (p) {
+        var l = (derniereCellule.l + p[0]) % taille - vue.l0;
+        var c = (derniereCellule.c + p[1]) % taille - vue.c0;
+        if (l >= 0 && l < vue.n && c >= 0 && c < vue.n) ctx.fillRect(c * cote, l * cote, cote, cote);
+      });
+      ctx.globalAlpha = 1;
     }
 
     var p1 = Vie.population(grille, 1);
@@ -175,17 +268,18 @@
     } else {
       courbe.push({ g: generation, p1: p1, p2: p2 });
     }
-    boutonRetour.disabled = historique.length === 0;
+    boutonRetour.disabled = historique.length === 0 || (partie !== null && partie.phase !== "placement");
     dessinerCourbe();
+    majBandeau();
   }
 
   // --- Souris et doigt ------------------------------------------------------
 
   function celluleSous(evenement) {
     var rect = canvas.getBoundingClientRect();
-    var c = Math.floor((evenement.clientX - rect.left) / rect.width * taille);
-    var l = Math.floor((evenement.clientY - rect.top) / rect.height * taille);
-    if (l < 0 || l >= taille || c < 0 || c >= taille) return null;
+    var c = vue.c0 + Math.floor((evenement.clientX - rect.left) / rect.width * vue.n);
+    var l = vue.l0 + Math.floor((evenement.clientY - rect.top) / rect.height * vue.n);
+    if (l < vue.l0 || l >= vue.l0 + vue.n || c < vue.c0 || c >= vue.c0 + vue.n) return null;
     return { l: l, c: c };
   }
 
@@ -233,6 +327,7 @@
 
   function peindre(cellule, valeur) {
     if (cellule && grille[cellule.l] && cellule.c < grille[cellule.l].length && grille[cellule.l][cellule.c] !== valeur) {
+      if (!autoriser(cellule.l, cellule.c, valeur)) return;
       if (!traitEnCours) {
         memoriser();
         traitEnCours = true;
@@ -243,41 +338,96 @@
     }
   }
 
+  function poserMotif(cellule) {
+    var equipe = equipeActive();
+    var cases = Vie.cellulesMotif(motifChoisi, rotationMotif).map(function (p) {
+      return { l: (cellule.l + p[0]) % taille, c: (cellule.c + p[1]) % taille };
+    });
+    // Pendant une partie, chaque case du motif doit respecter les règles de placement
+    if (partie) {
+      var nouvelles = cases.filter(function (k) { return grille[k.l][k.c] === 0; }).length;
+      for (var i = 0; i < cases.length; i++) {
+        if (!autoriser(cases[i].l, cases[i].c, equipe, true)) return;
+      }
+      if (Vie.population(grille, partie.equipe) + nouvelles > partie.budget) {
+        infoPartie("Ce motif ajouterait " + nouvelles + " cellules : il ne reste que " +
+          (partie.budget - Vie.population(grille, partie.equipe)) + " cellules à placer.");
+        return;
+      }
+    }
+    memoriser();
+    Vie.placerMotif(grille, motifChoisi, cellule.l, cellule.c, equipe, rotationMotif);
+    choisirMotif(null);
+    grilleModifiee();
+    dessiner();
+  }
+
   canvas.addEventListener("pointerdown", function (e) {
     var cellule = celluleSous(e);
     if (!cellule) return;
     e.preventDefault();
     if (motifChoisi && e.button === 0) {
-      memoriser();
-      Vie.placerMotif(grille, motifChoisi, cellule.l, cellule.c, equipeActive());
-      choisirMotif(null);
-      grilleModifiee();
-      dessiner();
+      poserMotif(cellule);
       return;
     }
     if (e.button === 2 || e.shiftKey) peinture = 0;
     else if (pinceau !== null) peinture = valeurPinceau();
     else peinture = grille[cellule.l][cellule.c] ? 0 : equipeActive();
-    canvas.setPointerCapture(e.pointerId);
+    // Le trait continue même si le doigt sort de la grille
+    try { canvas.setPointerCapture(e.pointerId); } catch (erreur) {}
     finTrait();
     peindre(cellule, peinture);
   });
 
   canvas.addEventListener("pointermove", function (e) {
     var cellule = celluleSous(e);
+    var change = !cellule !== !derniereCellule || (cellule && (cellule.l !== derniereCellule.l || cellule.c !== derniereCellule.c));
     derniereCellule = cellule;
     if (peinture !== null) peindre(cellule, peinture);
     else if (pinceau !== null) peindre(cellule, valeurPinceau());
+    else if (motifChoisi && change) dessiner(); // l'aperçu du motif suit le curseur
   });
   canvas.addEventListener("pointerleave", function () {
     derniereCellule = null;
     if (peinture === null) finTrait();
+    if (motifChoisi) dessiner();
   });
 
   function arreterPeinture() { peinture = null; finTrait(); }
   canvas.addEventListener("pointerup", arreterPeinture);
   canvas.addEventListener("pointercancel", arreterPeinture);
   canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  // Pavé tactile : pincer (ou Ctrl + molette) zoome autour du curseur ;
+  // une fois zoomé, glisser à deux doigts (molette) déplace la vue.
+  var cumulZoom = 0;
+  canvas.addEventListener("wheel", function (e) {
+    if (e.ctrlKey) {
+      e.preventDefault();
+      cumulZoom += e.deltaY;
+      if (Math.abs(cumulZoom) >= 40) {
+        var rect = canvas.getBoundingClientRect();
+        var centreL = vue.l0 + (e.clientY - rect.top) / rect.height * vue.n;
+        var centreC = vue.c0 + (e.clientX - rect.left) / rect.width * vue.n;
+        zoomer(cumulZoom < 0 ? 1 : -1, centreL, centreC);
+        cumulZoom = 0;
+      }
+    } else if (niveauZoom > 0) {
+      e.preventDefault();
+      var taillePx = canvas.getBoundingClientRect().width / vue.n;
+      vue.l0 += Math.round(e.deltaY / taillePx);
+      vue.c0 += Math.round(e.deltaX / taillePx);
+      bornerVue();
+      dessiner();
+    }
+  }, { passive: false });
+
+  document.getElementById("zoom-plus").addEventListener("click", function () { zoomer(1); });
+  document.getElementById("zoom-moins").addEventListener("click", function () { zoomer(-1); });
+  document.querySelectorAll("[data-deplacer]").forEach(function (b) {
+    var sens = { haut: [-1, 0], bas: [1, 0], gauche: [0, -1], droite: [0, 1] }[b.dataset.deplacer];
+    b.addEventListener("click", function () { deplacer(sens[0], sens[1]); });
+  });
 
   // --- Retour en arrière -------------------------------------------------------
 
@@ -307,6 +457,7 @@
 
   function retour() {
     if (!historique.length) return;
+    if (partie && partie.phase !== "placement") return; // pas de retour en pleine partie
     if (enCours) basculer();
     arreterConstruction();
     var etat = historique.pop();
@@ -379,6 +530,7 @@
     generation++;
     finTrait();
     verifierFin();
+    verifierPartie();
     dessiner();
   }
 
@@ -389,6 +541,7 @@
 
   function basculer() {
     arreterConstruction(); // on fige le yin-yang s'il était en train de se dessiner
+    if (!enCours && !partiePeutAvancer()) return;
     // Grille vide : rien ne peut naître, on explique au lieu de lancer pour rien
     if (!enCours && Vie.population(grille) === 0) {
       afficherMessage("Grille vide", "Dessine des cellules, pose un motif ou clique sur « Aléatoire », puis relance.");
@@ -448,6 +601,420 @@
   caseEquipes.addEventListener("change", function () { changerEquipes(caseEquipes.checked); });
   boutonsEquipe.forEach(function (b) {
     b.addEventListener("click", function () { choisirEquipe(Number(b.dataset.equipe)); });
+  });
+
+  // --- Jeux : bataille à deux joueurs et défis ------------------------------------
+
+  // Une partie impose des règles de placement, puis se joue toute seule.
+  // partie = {
+  //   type: "bataille" ou "defi",
+  //   phase: "placement" (on pose ses cellules), "combat" (ça tourne) ou "fin",
+  //   equipe: l'équipe qui place en ce moment (1 = bleus, 2 = oranges),
+  //   budget: nombre maximum de cellules à placer,
+  //   zone: { c0, c1 } colonnes autorisées, ou null pour toute la grille,
+  //   cacher: équipe cachée pendant le placement (bataille), ou null,
+  //   depart: copie de la grille au lancement, pour « Recommencer »
+  // }
+  var partie = null;
+  var GENERATIONS_BATAILLE = 100;
+
+  var bandeau = document.getElementById("partie");
+  var bandeauTitre = document.getElementById("partie-titre");
+  var bandeauTexte = document.getElementById("partie-texte");
+  var bandeauInfo = document.getElementById("partie-info");
+  var bandeauBoutons = document.getElementById("partie-boutons");
+  var messagePartie = ""; // dernier avertissement (« hors de ta zone »…)
+
+  var DEFIS = [
+    {
+      id: "voyageur", titre: "Voyageur", taille: 40, budget: 5, zone: { c0: 0, c1: 9 },
+      but: "Avec 5 cellules au plus, posées dans le quart gauche, fais arriver une cellule dans le quart droit. Indice : un motif bien tourné voyage.",
+      verifier: function (e) {
+        var arrivee = e.grille.some(function (rangee) {
+          return rangee.slice(30).some(function (v) { return v !== 0; });
+        });
+        if (arrivee) return { gagne: true, texte: "Une cellule a atteint le quart droit à la génération " + e.generation + "." };
+        if (e.fin) return { gagne: false, texte: "La grille s'est arrêtée à la génération " + e.generation + " sans atteindre le quart droit." };
+        return null;
+      }
+    },
+    {
+      id: "explosion", titre: "Explosion", taille: 60, budget: 10,
+      but: "Avec 10 cellules au plus, atteins 100 cellules vivantes en même temps.",
+      verifier: function (e) {
+        if (e.population >= 100) return { gagne: true, texte: e.population + " cellules à la génération " + e.generation + " !" };
+        if (e.fin) return { gagne: false, texte: "La grille s'est figée avec au plus " + e.record + " cellules." };
+        return null;
+      }
+    },
+    {
+      id: "nature-morte", titre: "Nature morte", taille: 20, budget: 8, exact: true,
+      but: "Avec exactement 8 cellules, crée une forme qui ne bouge jamais.",
+      verifier: function (e) {
+        if (e.generation < 1) return null;
+        return e.identiqueAuDepart
+          ? { gagne: true, texte: "Ta forme ne bouge pas d'une case : c'est une nature morte." }
+          : { gagne: false, texte: "Ta forme a changé dès la première génération." };
+      }
+    },
+    {
+      id: "longue-vie", titre: "Longue vie", taille: 60, budget: 7,
+      but: "Avec 7 cellules au plus, garde la grille en mouvement jusqu'à la génération 200 : elle ne doit ni se vider, ni se figer, ni se répéter.",
+      verifier: function (e) {
+        if (e.fin) return { gagne: false, texte: "La grille s'est arrêtée à la génération " + e.generation + "." };
+        if (e.generation >= 200) return { gagne: true, texte: "Toujours en mouvement à la génération 200." };
+        return null;
+      }
+    },
+    {
+      id: "conquete", titre: "Conquête", taille: 40, budget: 15, equipes: true, zone: { c0: 0, c1: 19 },
+      but: "Les oranges occupent déjà la droite. Place 15 bleus au plus sur la moitié gauche : à la génération 100, il doit y avoir plus de bleus que d'oranges.",
+      preparer: function (g) {
+        // Des oranges au hasard sur les 12 colonnes de droite
+        for (var l = 0; l < g.length; l++) {
+          for (var c = g.length - 12; c < g.length; c++) if (Math.random() < 0.2) g[l][c] = 2;
+        }
+      },
+      verifier: function (e) {
+        if (e.p1 === 0) return { gagne: false, texte: "Il n'y a plus aucun bleu à la génération " + e.generation + "." };
+        if (e.generation >= 100) {
+          return e.p1 > e.p2
+            ? { gagne: true, texte: e.p1 + " bleus contre " + e.p2 + " oranges." }
+            : { gagne: false, texte: e.p1 + " bleus contre " + e.p2 + " oranges : les oranges tiennent toujours." };
+        }
+        return null;
+      }
+    }
+  ];
+
+  function lireDefisReussis() {
+    try { return JSON.parse(localStorage.getItem("defis-reussis") || "[]"); } catch (e) { return []; }
+  }
+
+  // Les commandes qui changeraient les règles en pleine partie sont désactivées
+  var controlesVerrouilles = ["taille", "tore", "deux-equipes", "aleatoire", "construire-yinyang", "telecharger", "ouvrir"];
+  function verrouiller(oui) {
+    controlesVerrouilles.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.disabled = oui;
+    });
+    document.querySelectorAll("#liste-sauvegardes .chip-btn:not(.supprimer)").forEach(function (b) { b.disabled = oui; });
+    document.querySelectorAll("[data-equipe]").forEach(function (b) { b.disabled = oui; });
+  }
+
+  // Avertissement affiché dans le bandeau de la partie
+  function infoPartie(texte) {
+    messagePartie = texte;
+    majBandeau();
+  }
+
+  // Règles de placement : la cellule (l, c) peut-elle recevoir « valeur » ?
+  // « sansBudget » : pour un motif, le nombre de cellules est vérifié d'un coup, pas case par case.
+  function autoriser(l, c, valeur, sansBudget) {
+    if (!partie) return true;
+    function refus(texte) { infoPartie(texte); return false; }
+    if (partie.phase !== "placement") return refus("La partie est lancée : on ne touche plus à la grille.");
+    if (partie.zone && (c < partie.zone.c0 || c > partie.zone.c1)) {
+      return refus("Place tes cellules dans ta zone : la partie de la grille qui n'est pas grisée.");
+    }
+    var actuelle = grille[l][c];
+    if (actuelle !== 0 && actuelle !== partie.equipe) return refus("Cette cellule appartient à l'autre équipe.");
+    if (valeur !== 0 && actuelle === 0 && !sansBudget && Vie.population(grille, partie.equipe) >= partie.budget) {
+      return refus("Tu as déjà placé tes " + partie.budget + " cellules. Efface-en une pour la mettre ailleurs.");
+    }
+    messagePartie = "";
+    return true;
+  }
+
+  function quitterPlein() {
+    if (enCours) basculer();
+    arreterConstruction();
+    choisirMotif(null);
+    choisirPinceau(null);
+  }
+
+  // Prépare la grille et les réglages d'une nouvelle partie
+  function installerPartie(config, grilleDepart) {
+    quitterPlein();
+    partie = config;
+    taille = config.taille;
+    choixTaille.value = taille;
+    caseTore.checked = config.tore;
+    grille = grilleDepart || Vie.grilleVide(taille, taille);
+    generation = 0;
+    courbe = [];
+    historique = [];
+    messagePartie = "";
+    finTrait();
+    grilleModifiee();
+    reinitialiserVue();
+    verrouiller(true);
+    changerEquipes(!!config.equipes); // redessine
+    document.getElementById("jeu").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function commencerBataille() {
+    var budget = Number(document.getElementById("budget-bataille").value);
+    installerPartie({
+      type: "bataille", phase: "placement", taille: 40, tore: true, equipes: true,
+      budget: budget, equipe: 1, zone: { c0: 0, c1: 19 }, cacher: null
+    });
+  }
+
+  function commencerDefi(defi, grilleDepart) {
+    var g = grilleDepart;
+    if (!g) {
+      g = Vie.grilleVide(defi.taille, defi.taille);
+      if (defi.preparer) defi.preparer(g);
+    }
+    installerPartie({
+      type: "defi", defi: defi, phase: "placement", taille: defi.taille, tore: false,
+      equipes: !!defi.equipes, budget: defi.budget, equipe: 1,
+      zone: defi.zone || null,
+      cacher: null, record: 0, initiale: copieGrille(g)
+    }, g);
+  }
+
+  function copieGrille(g) { return g.map(function (r) { return r.slice(); }); }
+
+  function quitterPartie() {
+    quitterPlein();
+    partie = null;
+    verrouiller(false);
+    historique = [];
+    grilleModifiee();
+    dessiner();
+  }
+
+  // Passe au combat : on garde la grille de départ pour pouvoir recommencer
+  function lancerCombat() {
+    partie.phase = "combat";
+    partie.cacher = null;
+    partie.depart = copieGrille(grille);
+    partie.empreinteDepart = Vie.empreinte(grille);
+    partie.record = Vie.population(grille);
+    historique = [];
+    messagePartie = "";
+    grilleModifiee();
+    dessiner();
+  }
+
+  // Appelée avant Lancer ou Étape : vérifie qu'on a le droit d'avancer
+  function partiePeutAvancer() {
+    if (!partie || partie.phase === "combat") return true;
+    if (partie.phase === "fin") {
+      infoPartie("La partie est terminée : choisis une action dans ce bandeau.");
+      return false;
+    }
+    if (partie.type === "bataille") {
+      infoPartie("Termine d'abord le placement avec le bouton de ce bandeau.");
+      return false;
+    }
+    var n = Vie.population(grille, partie.equipe);
+    if (n === 0) {
+      infoPartie("Place d'abord tes cellules sur la grille.");
+      return false;
+    }
+    if (partie.defi.exact && n !== partie.budget) {
+      infoPartie("Il faut exactement " + partie.budget + " cellules : tu en as " + n + ".");
+      return false;
+    }
+    lancerCombat();
+    return true;
+  }
+
+  // Après chaque génération : la partie est-elle gagnée, perdue ou finie ?
+  function verifierPartie() {
+    if (!partie || partie.phase !== "combat") return;
+    var p1 = Vie.population(grille, 1);
+    var p2 = Vie.population(grille, 2);
+    partie.record = Math.max(partie.record, p1 + p2);
+    if (partie.type === "bataille") {
+      if (generation >= GENERATIONS_BATAILLE || finSignalee || p1 === 0 || p2 === 0) {
+        partie.phase = "fin";
+        partie.resultat = { p1: p1, p2: p2, generation: generation };
+      }
+    } else {
+      var r = partie.defi.verifier({
+        generation: generation, population: p1 + p2, p1: p1, p2: p2, fin: finSignalee, grille: grille,
+        record: partie.record,
+        identiqueAuDepart: Vie.empreinte(grille) === partie.empreinteDepart
+      });
+      if (r) {
+        partie.phase = "fin";
+        partie.resultat = r;
+        if (r.gagne) {
+          var reussis = lireDefisReussis();
+          if (reussis.indexOf(partie.defi.id) < 0) reussis.push(partie.defi.id);
+          try { localStorage.setItem("defis-reussis", JSON.stringify(reussis)); } catch (e) {}
+          afficherDefis();
+        }
+      }
+    }
+    if (partie.phase === "fin" && enCours) basculer();
+  }
+
+  function bouton(texte, action, principal) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "bouton" + (principal ? " principal" : "");
+    b.textContent = texte;
+    b.addEventListener("click", action);
+    bandeauBoutons.appendChild(b);
+  }
+
+  // Met à jour le bandeau de la partie (appelée à chaque dessin)
+  var etatBandeau = "";
+  function majBandeau() {
+    bandeau.hidden = !partie;
+    if (!partie) { etatBandeau = ""; return; }
+    // Les boutons d'équipe montrent le joueur qui place
+    if (partie.equipe !== equipePinceau) choisirEquipe(partie.equipe);
+    var p1 = Vie.population(grille, 1);
+    var p2 = Vie.population(grille, 2);
+    var titre, texte, info = "", cle = partie.type + partie.phase + partie.equipe;
+
+    if (partie.type === "bataille") {
+      if (partie.phase === "placement") {
+        var nom = partie.equipe === 1 ? "bleu" : "orange";
+        titre = "⚔️ Bataille · Joueur " + nom;
+        texte = partie.equipe === 1
+          ? "Place jusqu'à " + partie.budget + " cellules sur la moitié gauche. Joueur orange : ne regarde pas l'écran !"
+          : "Place jusqu'à " + partie.budget + " cellules sur la moitié droite. Les cellules bleues sont cachées.";
+        info = "Cellules placées : " + Vie.population(grille, partie.equipe) + " / " + partie.budget;
+      } else if (partie.phase === "combat") {
+        titre = "⚔️ Bataille en cours";
+        texte = "Après " + GENERATIONS_BATAILLE + " générations, l'équipe qui a le plus de cellules gagne.";
+        info = "Génération " + generation + " / " + GENERATIONS_BATAILLE + " · Bleus " + p1 + " · Oranges " + p2;
+      } else {
+        var r = partie.resultat;
+        titre = r.p1 === r.p2 ? "🤝 Égalité !" : "🏆 Victoire des " + (r.p1 > r.p2 ? "bleus" : "oranges") + " !";
+        texte = r.p1 + " bleus contre " + r.p2 + " oranges à la génération " + r.generation + ".";
+      }
+    } else {
+      var d = partie.defi;
+      if (partie.phase === "fin") {
+        titre = partie.resultat.gagne ? "🏆 Défi réussi : " + d.titre : "❌ Défi raté : " + d.titre;
+        texte = partie.resultat.texte;
+      } else {
+        titre = "🎯 Défi : " + d.titre;
+        texte = d.but;
+        info = partie.phase === "placement"
+          ? "Cellules placées : " + Vie.population(grille, partie.equipe) + " / " + partie.budget +
+            (d.exact ? " (exactement)" : "") + " · Clique sur ▶ Lancer quand tu es prêt."
+          : "Génération " + generation + " · " + (d.equipes ? "Bleus " + p1 + " · Oranges " + p2 : "Cellules " + (p1 + p2));
+      }
+    }
+    bandeauTitre.textContent = titre;
+    bandeauTexte.textContent = texte;
+    bandeauInfo.textContent = messagePartie || info;
+    bandeauInfo.classList.toggle("alerte", !!messagePartie);
+    bandeau.classList.toggle("gagne", partie.phase === "fin" && (partie.type === "bataille" || partie.resultat.gagne));
+    bandeau.classList.toggle("perdu", partie.phase === "fin" && partie.type === "defi" && !partie.resultat.gagne);
+
+    // Les boutons ne changent qu'avec la phase (sinon on recréerait des boutons sous le curseur)
+    if (cle === etatBandeau) return;
+    etatBandeau = cle;
+    bandeauBoutons.innerHTML = "";
+    if (partie.type === "bataille") {
+      if (partie.phase === "placement" && partie.equipe === 1) {
+        bouton("J'ai fini : au joueur orange ➜", function () {
+          if (Vie.population(grille, 1) === 0) { infoPartie("Place au moins une cellule bleue."); return; }
+          partie.equipe = 2;
+          partie.zone = { c0: 20, c1: 39 };
+          partie.cacher = 1;
+          historique = []; // l'orange ne doit pas pouvoir revenir sur les placements bleus
+          messagePartie = "";
+          dessiner();
+        }, true);
+      } else if (partie.phase === "placement") {
+        bouton("⚔️ Lancer la bataille", function () {
+          if (Vie.population(grille, 2) === 0) { infoPartie("Place au moins une cellule orange."); return; }
+          lancerCombat();
+          basculer();
+        }, true);
+      } else if (partie.phase === "fin") {
+        bouton("Revoir la bataille", function () {
+          var depart = partie.depart;
+          commencerBatailleDepuis(depart);
+        }, true);
+        bouton("Nouvelle bataille", commencerBataille);
+      }
+    } else {
+      if (partie.phase !== "placement") {
+        bouton("↺ Recommencer avec mon départ", function () {
+          var config = partie;
+          commencerDefi(config.defi, copieGrille(config.depart));
+        }, partie.phase === "fin");
+        bouton("Recommencer de zéro", function () {
+          var config = partie;
+          commencerDefi(config.defi, copieGrille(config.initiale));
+        });
+      }
+    }
+    bouton(partie.type === "bataille" ? "Quitter la bataille" : "Quitter le défi", quitterPartie);
+  }
+
+  // Rejoue une bataille avec les mêmes placements
+  function commencerBatailleDepuis(depart) {
+    installerPartie({
+      type: "bataille", phase: "placement", taille: 40, tore: true, equipes: true,
+      budget: partie.budget, equipe: 2, zone: { c0: 20, c1: 39 }, cacher: null
+    }, copieGrille(depart));
+    lancerCombat();
+    basculer();
+  }
+
+  // Liste des défis dans la carte « Jeux »
+  var listeDefis = document.getElementById("liste-defis");
+  function afficherDefis() {
+    var reussis = lireDefisReussis();
+    listeDefis.innerHTML = "";
+    DEFIS.forEach(function (defi) {
+      var li = document.createElement("li");
+      var texte = document.createElement("div");
+      var titre = document.createElement("strong");
+      titre.textContent = defi.titre;
+      texte.appendChild(titre);
+      if (reussis.indexOf(defi.id) > -1) {
+        var ok = document.createElement("span");
+        ok.className = "reussi";
+        ok.textContent = "✓ réussi";
+        texte.appendChild(ok);
+      }
+      var but = document.createElement("p");
+      but.textContent = defi.but;
+      texte.appendChild(but);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "bouton";
+      b.textContent = "Essayer";
+      b.addEventListener("click", function () { commencerDefi(defi); });
+      li.appendChild(texte);
+      li.appendChild(b);
+      listeDefis.appendChild(li);
+    });
+  }
+
+  document.getElementById("commencer-bataille").addEventListener("click", commencerBataille);
+
+  // --- Télécharger une image -----------------------------------------------------
+
+  document.getElementById("telecharger-image").addEventListener("click", function () {
+    var cote = Math.max(4, Math.min(20, Math.floor(1200 / taille))); // taille d'une cellule en pixels
+    var image = document.createElement("canvas");
+    image.width = image.height = cote * taille;
+    peindreGrille(image.getContext("2d"), image.width, 0, 0, taille);
+    image.toBlob(function (blob) {
+      var lien = document.createElement("a");
+      lien.href = URL.createObjectURL(blob);
+      lien.download = "jeu-de-la-vie-generation-" + generation + ".png";
+      document.body.appendChild(lien);
+      lien.click();
+      lien.remove();
+      setTimeout(function () { URL.revokeObjectURL(lien.href); }, 1000);
+      informer("Image téléchargée : " + lien.download);
+    }, "image/png");
   });
 
   // --- Courbe de la population ------------------------------------------------------
@@ -619,6 +1186,7 @@
   });
 
   function choisirMotif(nom) {
+    if (nom !== motifChoisi) rotationMotif = 0;
     motifChoisi = nom;
     motifActif.hidden = !nom;
     motifNom.textContent = nom || "";
@@ -626,10 +1194,25 @@
     listeMotifs.querySelectorAll("button").forEach(function (b) {
       b.classList.toggle("actif", b.textContent === nom);
     });
+    dessiner(); // affiche ou retire l'aperçu
   }
 
+  function tournerMotif() {
+    if (!motifChoisi) return;
+    rotationMotif = (rotationMotif + 1) % 4;
+    dessiner();
+  }
+  document.getElementById("tourner-motif").addEventListener("click", tournerMotif);
+
   boutonLecture.addEventListener("click", basculer);
-  document.getElementById("etape").addEventListener("click", etape);
+  document.getElementById("etape").addEventListener("click", avancerDUneEtape);
+
+  // Étape à la main (bouton ou flèche droite) : pendant une partie, il faut en avoir le droit
+  function avancerDUneEtape() {
+    if (enCours) return;
+    if (!partiePeutAvancer()) return;
+    etape();
+  }
   boutonRetour.addEventListener("click", retour);
   document.getElementById("aleatoire").addEventListener("click", function () {
     arreterConstruction();
@@ -637,6 +1220,17 @@
   });
   document.getElementById("effacer").addEventListener("click", function () {
     arreterConstruction();
+    if (partie) {
+      // Pendant le placement, « Effacer » ne retire que ses propres cellules
+      if (partie.phase !== "placement") { infoPartie("La partie est lancée : on ne touche plus à la grille."); return; }
+      memoriser();
+      for (var l = 0; l < taille; l++) {
+        for (var c = 0; c < taille; c++) if (grille[l][c] === partie.equipe) grille[l][c] = 0;
+      }
+      grilleModifiee();
+      dessiner();
+      return;
+    }
     remplacer(Vie.grilleVide(taille, taille));
   });
 
@@ -806,6 +1400,10 @@
 
   // Charge une sauvegarde (du navigateur ou d'un fichier). Renvoie false si elle est invalide.
   function chargerDonnees(donnees) {
+    if (partie) {
+      informer("Quitte d'abord la bataille ou le défi pour charger un dessin.");
+      return false;
+    }
     var nouvelle = Vie.importer(donnees);
     if (!nouvelle || TAILLES.indexOf(nouvelle.length) < 0) {
       informer("Ce fichier n'est pas une sauvegarde valide du Jeu de la vie.");
@@ -880,11 +1478,25 @@
     if (e.key === " ") {
       e.preventDefault();
       basculer();
+    } else if (e.shiftKey && e.key.indexOf("Arrow") === 0) {
+      // Maj + flèches : déplacer la vue quand on a zoomé
+      e.preventDefault();
+      var sens = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+      if (sens) deplacer(sens[0], sens[1]);
     } else if (e.key === "ArrowRight") {
-      etape();
+      avancerDUneEtape();
     } else if (e.key === "ArrowLeft") {
       retour();
-    } else if ((e.key === "1" || e.key === "2") && deuxEquipes && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    } else if (e.key === "+" || e.key === "=") {
+      zoomer(1);
+    } else if (e.key === "-") {
+      zoomer(-1);
+    } else if (e.key === "0" && !e.ctrlKey && !e.metaKey) {
+      reinitialiserVue();
+      dessiner();
+    } else if ((e.key === "r" || e.key === "R") && motifChoisi && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      tournerMotif();
+    } else if ((e.key === "1" || e.key === "2") && deuxEquipes && !partie && !e.ctrlKey && !e.metaKey && !e.altKey) {
       choisirEquipe(Number(e.key));
     } else if (e.key === "Escape") {
       choisirMotif(null);
@@ -907,5 +1519,7 @@
   Vie.placerMotif(grille, "Clignotant", Math.floor(taille / 2), Math.floor(taille / 2) - 1);
   lireCouleurs();
   afficherSauvegardes();
+  afficherDefis();
+  majZoom();
   redimensionner();
 })();

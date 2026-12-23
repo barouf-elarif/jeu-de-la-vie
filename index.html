@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#1b2b3a">
   <meta name="description" content="Le Jeu de la vie de John Conway : une grille de cellules qui naissent, survivent ou meurent selon quatre règles simples.">
   <!-- Applique le thème enregistré avant l'affichage, pour éviter un flash de couleurs -->
-  <script>try { var t = localStorage.getItem("theme"); if (["light", "dark", "violet", "vert", "orange", "abysses", "craie", "futuriste", "noel", "couchant", "plage", "yinyang"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=6">
-  <link rel="stylesheet" href="themes-labo.css?v=7">
+  <script>try { var t = localStorage.getItem("theme"); if (["light", "dark", "violet", "vert", "orange", "abysses", "craie", "futuriste", "noel", "couchant", "plage", "yinyang", "microscope", "volcan", "banquise", "pixel", "galaxie", "arcenciel"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="themes-labo.css?v=8">
 </head>
 <body>
 
@@ -39,6 +39,7 @@
     <div class="container">
       <a href="#jeu">Simulation</a>
       <a href="#regles">Règles</a>
+      <a href="#jeux">Jeux</a>
       <a href="#sauvegardes">Sauvegardes</a>
       <a href="#motifs">Motifs</a>
       <a href="#fonctionnement">Comment ça marche</a>
@@ -49,6 +50,14 @@
 
     <section class="card" id="jeu">
       <h2>Simulation</h2>
+
+      <!-- Bandeau d'une bataille ou d'un défi en cours -->
+      <div class="partie" id="partie" hidden>
+        <p class="partie-titre" id="partie-titre"></p>
+        <p class="partie-texte" id="partie-texte"></p>
+        <p class="partie-info" id="partie-info" role="status"></p>
+        <div class="partie-boutons" id="partie-boutons"></div>
+      </div>
 
       <div class="outils">
         <button type="button" class="bouton principal" id="lecture">▶ Lancer</button>
@@ -90,10 +99,27 @@
         <button type="button" class="chip-btn equipe-btn" data-equipe="2" aria-pressed="false"><i class="pastille equipe-2"></i>Oranges <kbd>2</kbd></button>
       </div>
 
+      <div class="zoom" role="group" aria-label="Zoom">
+        <span class="pinceaux-titre">Zoom :</span>
+        <button type="button" class="chip-btn" id="zoom-moins" aria-label="Dézoomer">−</button>
+        <span class="zoom-niveau" id="zoom-niveau">×1</span>
+        <button type="button" class="chip-btn" id="zoom-plus" aria-label="Zoomer">+</button>
+        <span class="deplacer" id="deplacer" hidden>
+          <button type="button" class="chip-btn" data-deplacer="gauche" aria-label="Aller à gauche">←</button>
+          <button type="button" class="chip-btn" data-deplacer="haut" aria-label="Aller en haut">↑</button>
+          <button type="button" class="chip-btn" data-deplacer="bas" aria-label="Aller en bas">↓</button>
+          <button type="button" class="chip-btn" data-deplacer="droite" aria-label="Aller à droite">→</button>
+        </span>
+      </div>
+
       <p class="message-fin" id="message-fin" role="status" hidden><strong>Fin détectée</strong> <span></span></p>
+      <p class="motif-actif" id="motif-actif" hidden>
+        Motif <strong id="motif-nom"></strong> : touche la grille pour le poser.
+        <button type="button" class="chip-btn" id="tourner-motif">↻ Tourner <kbd>R</kbd></button>
+        <button type="button" class="chip-btn" id="annuler-motif">Annuler</button>
+      </p>
 
       <canvas id="grille" aria-label="Grille du Jeu de la vie"></canvas>
-
 
       <ul class="chips stats">
         <li>Génération : <strong id="generation">0</strong></li>
@@ -112,17 +138,32 @@
           <div class="infobulle" id="infobulle" hidden></div>
         </div>
       </div>
-      <p class="motif-actif" id="motif-actif" hidden>
-        Motif <strong id="motif-nom"></strong> : touche la grille pour le poser.
-        <button type="button" class="chip-btn" id="annuler-motif">Annuler</button>
-      </p>
 
       <p class="aide aide-souris">
-        <kbd>Clic</kbd> dessiner ou effacer une cellule (on peut glisser) · <kbd>Clic droit</kbd> ou <kbd>Maj</kbd>+<kbd>Clic</kbd> effacer · <kbd>D</kbd> mode Dessiner et <kbd>E</kbd> mode Effacer : il suffit de passer le curseur sur la grille, sans cliquer (même touche ou <kbd>Échap</kbd> pour arrêter) · <kbd>Espace</kbd> lancer/pause · <kbd>→</kbd> une étape · <kbd>←</kbd> retour · <kbd>1</kbd> <kbd>2</kbd> choisir l'équipe · <kbd>Échap</kbd> annuler le motif ou le pinceau
+        <kbd>Clic</kbd> dessiner ou effacer une cellule (on peut glisser) · <kbd>Clic droit</kbd> ou <kbd>Maj</kbd>+<kbd>Clic</kbd> effacer · <kbd>D</kbd> mode Dessiner et <kbd>E</kbd> mode Effacer : il suffit de passer le curseur sur la grille, sans cliquer (même touche ou <kbd>Échap</kbd> pour arrêter) · <kbd>Espace</kbd> lancer/pause · <kbd>→</kbd> une étape · <kbd>←</kbd> retour · <kbd>1</kbd> <kbd>2</kbd> choisir l'équipe · <kbd>R</kbd> tourner le motif · <kbd>+</kbd> <kbd>−</kbd> zoomer (ou pincer le pavé tactile), <kbd>0</kbd> vue entière, <kbd>Maj</kbd>+flèches ou glisser à deux doigts pour se déplacer · <kbd>Échap</kbd> annuler le motif ou le pinceau
       </p>
       <p class="aide aide-tactile">
         Touche une cellule pour la faire naître ou l'effacer, ou glisse le doigt pour dessiner. Pour faire défiler la page, touche en dehors de la grille.
       </p>
+    </section>
+
+    <section class="card" id="jeux">
+      <h2>Jeux</h2>
+      <p class="item-title">⚔️ Bataille à deux joueurs</p>
+      <p>Chacun son tour, sur le même écran : le joueur bleu place ses cellules sur la moitié gauche, puis le joueur orange sur la moitié droite, sans voir celles du bleu. On lance : après 100 générations, l'équipe qui a le plus de cellules gagne.</p>
+      <div class="jeu-lancer">
+        <label class="reglage">
+          Cellules par joueur
+          <select id="budget-bataille">
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="30">30</option>
+          </select>
+        </label>
+        <button type="button" class="bouton principal" id="commencer-bataille">Commencer une bataille</button>
+      </div>
+      <p class="item-title">🎯 Défis</p>
+      <ul class="defis" id="liste-defis"></ul>
     </section>
 
     <section class="card" id="sauvegardes">
@@ -136,6 +177,7 @@
       <p class="aucune" id="aucune-sauvegarde">Aucune sauvegarde pour l'instant.</p>
       <div class="fichiers">
         <button type="button" class="bouton" id="telecharger">⬇️ Télécharger en fichier</button>
+        <button type="button" class="bouton" id="telecharger-image">🖼️ Télécharger une image</button>
         <button type="button" class="bouton" id="ouvrir">⬆️ Ouvrir un fichier</button>
         <input type="file" id="ouvrir-fichier" accept=".json,application/json" hidden>
       </div>
@@ -157,7 +199,7 @@
 
     <section class="card" id="motifs">
       <h2>Motifs</h2>
-      <p>Choisis un motif, puis clique ou touche la grille pour le poser.</p>
+      <p>Choisis un motif : un aperçu suit le curseur sur la grille. Clique ou touche la grille pour le poser, et utilise « ↻ Tourner » (ou <kbd>R</kbd>) pour le faire pivoter avant.</p>
       <ul class="chips" id="liste-motifs"></ul>
       <dl class="motifs-desc">
         <dt>Planeur</dt><dd>Se déplace en diagonale d'une case toutes les 4 générations.</dd>
@@ -166,6 +208,11 @@
         <dt>Crapaud</dt><dd>Oscille avec une période de 2.</dd>
         <dt>Vaisseau léger</dt><dd>Avance en ligne droite de 2 cases toutes les 4 générations.</dd>
         <dt>Canon à planeurs</dt><dd>Fabrique un nouveau planeur toutes les 30 générations, à l'infini.</dd>
+        <dt>Pulsar</dt><dd>Grand oscillateur de 48 cellules, période 3.</dd>
+        <dt>Pentadécathlon</dt><dd>Oscille avec une période de 15.</dd>
+        <dt>R-pentomino</dt><dd>5 cellules seulement, mais il s'agite pendant plus de 1 000 générations.</dd>
+        <dt>Gland</dt><dd>7 cellules qui grandissent pendant plus de 5 000 générations sur une grille infinie.</dd>
+        <dt>Diehard</dt><dd>Disparaît complètement après exactement 130 générations.</dd>
       </dl>
     </section>
 
@@ -207,10 +254,21 @@
       <button type="button" class="labo-theme" data-theme-choice="plage">🏖️ Plage</button>
       <button type="button" class="labo-theme" data-theme-choice="yinyang">☯️ Yin et yang</button>
     </div>
+    <p class="succes-titre">🏆 Succès <span class="succes-compte">0 / 6</span></p>
+    <p class="labo-sub">Réussis des défis dans la simulation pour débloquer ces thèmes.</p>
+    <div class="labo-grid succes-grille">
+      <button type="button" class="labo-theme" data-theme-choice="microscope">🔬 Microscope</button>
+      <button type="button" class="labo-theme" data-theme-choice="volcan">🌋 Volcan</button>
+      <button type="button" class="labo-theme" data-theme-choice="banquise">❄️ Banquise</button>
+      <button type="button" class="labo-theme" data-theme-choice="pixel">👾 Pixel rétro</button>
+      <button type="button" class="labo-theme" data-theme-choice="galaxie">🌌 Galaxie</button>
+      <button type="button" class="labo-theme" data-theme-choice="arcenciel">🌈 Arc-en-ciel</button>
+    </div>
   </div>
 
-  <script src="vie.js?v=2"></script>
-  <script src="theme.js?v=3"></script>
-  <script src="app.js?v=8"></script>
+  <script src="vie.js?v=3"></script>
+  <script src="theme.js?v=4"></script>
+  <script src="succes.js"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
