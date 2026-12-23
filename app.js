@@ -1401,19 +1401,28 @@
   // true si la cellule (l, c) est noire dans un yin-yang centré de rayon R.
   // Moitié droite noire, petit demi-disque du haut blanc et du bas noir,
   // un point noir en haut, un point blanc en bas, et le cercle du contour.
+  // Côté du yin-yang où tombe la cellule (l, c) : 0 = hors du cercle,
+  // 1 = côté noir, 2 = côté blanc (sans le contour).
+  function coteDuYinYang(l, c, R) {
+    var x = c + 0.5 - taille / 2;
+    var y = l + 0.5 - taille / 2;
+    if (Math.sqrt(x * x + y * y) > R) return 0;
+    var dHaut = Math.sqrt(x * x + (y + R / 2) * (y + R / 2));
+    var dBas = Math.sqrt(x * x + (y - R / 2) * (y - R / 2));
+    if (dHaut < R / 6) return 1;  // point noir dans la partie blanche
+    if (dBas < R / 6) return 2;   // point blanc dans la partie noire
+    if (dHaut < R / 2) return 2;  // tête blanche
+    if (dBas < R / 2) return 1;   // tête noire
+    return x > 0 ? 1 : 2;
+  }
+
   function noireDansYinYang(l, c, R) {
     var x = c + 0.5 - taille / 2;
     var y = l + 0.5 - taille / 2;
     var d = Math.sqrt(x * x + y * y);
     if (d > R) return false;
     if (d > R - 1) return true; // contour, pour voir la moitié blanche
-    var dHaut = Math.sqrt(x * x + (y + R / 2) * (y + R / 2));
-    var dBas = Math.sqrt(x * x + (y - R / 2) * (y - R / 2));
-    if (dHaut < R / 6) return true;  // point noir dans la partie blanche
-    if (dBas < R / 6) return false;  // point blanc dans la partie noire
-    if (dHaut < R / 2) return false; // tête blanche
-    if (dBas < R / 2) return true;   // tête noire
-    return x > 0;
+    return coteDuYinYang(l, c, R) === 1;
   }
 
   var construction = null; // minuterie de l'animation en cours
@@ -1432,9 +1441,12 @@
     var cellules = [];
     for (var l = 0; l < taille; l++) {
       for (var c = 0; c < taille; c++) {
-        if (noireDansYinYang(l, c, R)) {
+        // Deux équipes : tout le disque, côté noir en bleus et côté blanc en oranges.
+        // Sinon : seulement le côté noir (et le contour), en noir sur la grille blanche.
+        var equipe = deuxEquipes ? coteDuYinYang(l, c, R) : (noireDansYinYang(l, c, R) ? 1 : 0);
+        if (equipe) {
           var angle = Math.atan2(c + 0.5 - taille / 2, -(l + 0.5 - taille / 2)); // 0 en haut, sens des aiguilles
-          cellules.push({ l: l, c: c, a: angle < 0 ? angle + 2 * Math.PI : angle });
+          cellules.push({ l: l, c: c, e: equipe, a: angle < 0 ? angle + 2 * Math.PI : angle });
         }
       }
     }
@@ -1445,7 +1457,7 @@
     (function suite() {
       for (var k = 0; k < parImage && i < cellules.length; k++, i++) {
         var p = cellules[i];
-        grille[p.l][p.c] = 1;
+        grille[p.l][p.c] = p.e;
         teinteDe(p.l, p.c);
         teintes[p.l][p.c] = 0;
       }
