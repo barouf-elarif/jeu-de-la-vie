@@ -4,10 +4,11 @@
 
 /* global Vie */
 var TESTS = (function () {
-  // Construit une grille à partir d'un dessin : "#" = vivante, "." = morte
+  // Construit une grille à partir d'un dessin :
+  // "#" = vivante équipe 1 (bleus), "o" = vivante équipe 2 (oranges), "." = morte
   function grilleDepuis(texte) {
     return texte.trim().split(/\s+/).map(function (ligne) {
-      return ligne.split("").map(function (car) { return car === "#"; });
+      return ligne.split("").map(function (car) { return car === "#" ? 1 : car === "o" ? 2 : 0; });
     });
   }
 
@@ -30,7 +31,7 @@ var TESTS = (function () {
     },
     "naissance avec trois voisines": function () {
       var g = grilleDepuis("#.# ... .#.");
-      return Vie.generationSuivante(g, false)[1][1] === true;
+      return Vie.generationSuivante(g, false)[1][1] === 1;
     },
     "le planeur se déplace en diagonale": function () {
       var g = Vie.grilleVide(10, 10);
@@ -59,8 +60,43 @@ var TESTS = (function () {
       var g = grilleDepuis("... .#. ...");
       var grande = Vie.changerTaille(g, 5, 5);
       var petite = Vie.changerTaille(grande, 3, 3);
-      return grande.length === 5 && grande[0].length === 5 && grande[2][2] === true &&
+      return grande.length === 5 && grande[0].length === 5 && grande[2][2] === 1 &&
              Vie.population(grande) === 1 && egales(petite, g);
+    },
+    "équipes : une naissance rejoint l'équipe majoritaire": function () {
+      var g = grilleDepuis("o.o ... .#.");
+      var h = grilleDepuis("#.# ... .o.");
+      return Vie.generationSuivante(g, false)[1][1] === 2 &&
+             Vie.generationSuivante(h, false)[1][1] === 1;
+    },
+    "équipes : une cellule qui survit garde son équipe": function () {
+      var g = grilleDepuis(".... .oo. .##. ....");
+      return egales(Vie.generationSuivante(g, false), g);
+    },
+    "équipes : population par équipe": function () {
+      var g = grilleDepuis("#o# o.. ...");
+      return Vie.population(g) === 4 && Vie.population(g, 1) === 2 && Vie.population(g, 2) === 2;
+    },
+    "équipes : changer de taille garde les couleurs": function () {
+      var g = grilleDepuis("... .o. ...");
+      return Vie.changerTaille(g, 5, 5)[2][2] === 2;
+    },
+    "empreinte : même grille, même empreinte": function () {
+      var a = grilleDepuis("#.. .o. ...");
+      var b = grilleDepuis("#.. .o. ...");
+      var c = grilleDepuis("#.. .#. ...");
+      return Vie.empreinte(a) === Vie.empreinte(b) && Vie.empreinte(a) !== Vie.empreinte(c);
+    },
+    "sauvegarde : exporter puis importer redonne la même grille": function () {
+      var g = grilleDepuis("#... .o.. ..#. ...o");
+      var texte = JSON.stringify(Vie.exporter(g));
+      return egales(Vie.importer(JSON.parse(texte)), g);
+    },
+    "sauvegarde : un fichier invalide est refusé": function () {
+      return Vie.importer(null) === null &&
+             Vie.importer({ jeu: "autre", taille: 3, cellules: [] }) === null &&
+             Vie.importer({ jeu: "jeu-de-la-vie", taille: 3, cellules: [[5, 0, 1]] }) === null &&
+             Vie.importer({ jeu: "jeu-de-la-vie", taille: 3, cellules: [[0, 0, 7]] }) === null;
     },
     "la grille d'origine n'est pas modifiée": function () {
       var g = grilleDepuis("..... .###. .....");

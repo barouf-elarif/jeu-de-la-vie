@@ -315,7 +315,12 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24
   .card { padding: 18px 14px; margin-bottom: 16px; }
 
   /* Gros boutons faciles à toucher : 4 sur une ligne */
-  .outils { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .outils { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  #construire-yinyang { grid-column: 1 / -1; }
+  .courbe-zone { height: 130px; }
+  .sauver { flex-direction: column; align-items: stretch; }
+  .liste-sauvegardes li { flex-wrap: wrap; }
+  .liste-sauvegardes li > div { flex: 1 1 100%; }
   .bouton { padding: 12px 4px; font-size: .85rem; min-width: 0; }
   .bouton.principal { min-width: 0; }
   .reglages { gap: 10px 16px; }
@@ -342,3 +347,80 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24
 #grille.mode-pinceau { cursor: crosshair; }
 /* Au doigt, on glisse déjà pour dessiner : pas besoin des modes */
 @media (hover: none) and (pointer: coarse) { .pinceaux { display: none; } }
+
+/* --- Deux équipes ----------------------------------------------------------- */
+.equipes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; }
+.equipes .chip-btn { background: var(--chip-bg); color: var(--chip-text); font-size: .92rem; display: inline-flex; align-items: center; gap: 6px; }
+.equipes .chip-btn:hover { background: var(--chip-hover); }
+.equipes .chip-btn.actif { background: var(--accent); color: #fff; }
+.equipes .chip-btn kbd { font-size: .75em; opacity: .75; }
+.equipes .chip-btn.actif kbd, .pinceaux .chip-btn.actif kbd { color: inherit; background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.45); }
+.equipes[hidden], .stats li[hidden] { display: none; }
+/* Pastille de couleur d'une équipe (la couleur porte l'équipe, le texte dit son nom) */
+.pastille { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.pastille.equipe-1 { background: #257de0; }
+.pastille.equipe-2 { background: #f47230; }
+html[data-theme="dark"] .pastille.equipe-1, html[data-theme="abysses"] .pastille.equipe-1, html[data-theme="futuriste"] .pastille.equipe-1 { background: #338ced; }
+html[data-theme="dark"] .pastille.equipe-2, html[data-theme="abysses"] .pastille.equipe-2, html[data-theme="futuriste"] .pastille.equipe-2 { background: #e76624; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) .pastille.equipe-1 { background: #338ced; }
+  html:not([data-theme]) .pastille.equipe-2 { background: #e76624; }
+}
+.equipes .chip-btn.actif .pastille { box-shadow: 0 0 0 2px #fff; }
+
+/* --- Bouton désactivé (Retour sans historique) -------------------------------- */
+.bouton:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.bouton:disabled:hover { background: var(--chip-bg); transform: none; }
+
+/* --- Fin détectée ------------------------------------------------------------ */
+.message-fin {
+  margin-top: 12px; padding: 10px 14px; border-radius: 8px;
+  background: var(--chip-bg); color: var(--text);
+  border-left: 4px solid var(--accent); font-size: .92rem;
+}
+.message-fin[hidden] { display: none; }
+.message-fin strong { color: var(--heading); margin-right: 4px; }
+
+/* --- Courbe de la population ---------------------------------------------------- */
+.courbe-bloc { margin-top: 18px; }
+.courbe-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 6px; }
+.courbe-tete .item-title { margin: 0; font-size: .95rem; }
+.legende { display: flex; gap: 14px; font-size: .85rem; color: var(--text); }
+.legende span { display: inline-flex; align-items: center; gap: 6px; }
+.legende i, .infobulle i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.courbe-zone { position: relative; height: 160px; }
+#courbe { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: pan-y; }
+.infobulle {
+  position: absolute; top: 4px; pointer-events: none; z-index: 2;
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+  padding: 6px 10px; font-size: .82rem; line-height: 1.5; white-space: nowrap;
+  display: flex; flex-direction: column;
+}
+.infobulle[hidden] { display: none; }
+.infobulle strong { color: var(--heading); }
+.infobulle span { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+
+/* --- Sauvegardes ------------------------------------------------------------- */
+.sauver { display: flex; gap: 8px; margin: 12px 0; }
+.sauver input {
+  flex: 1; min-width: 0; font: inherit; font-size: .95rem; color: var(--text);
+  background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px;
+}
+.sauver input:focus-visible { outline: 3px solid var(--chip-hover); outline-offset: 1px; }
+.liste-sauvegardes { list-style: none; display: grid; gap: 8px; }
+.liste-sauvegardes li {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg); border-left: 4px solid var(--accent); border-radius: 4px; padding: 8px 12px;
+}
+.liste-sauvegardes li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.liste-sauvegardes strong { color: var(--heading); overflow: hidden; text-overflow: ellipsis; }
+.liste-sauvegardes span { color: var(--muted); font-size: .85rem; }
+.liste-sauvegardes .chip-btn { background: var(--chip-bg); color: var(--chip-text); }
+.liste-sauvegardes .chip-btn:hover { background: var(--chip-hover); }
+.liste-sauvegardes .chip-btn.supprimer { background: none; color: var(--muted); }
+.liste-sauvegardes .chip-btn.supprimer:hover { color: var(--text); background: var(--chip-bg); }
+.aucune { color: var(--muted); font-size: .92rem; }
+.aucune[hidden] { display: none; }
+.fichiers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }

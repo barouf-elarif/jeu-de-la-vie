@@ -29,13 +29,24 @@ Ouvrir `index.html` dans un navigateur. Rien à installer. La page marche aussi 
 | Bouton d'un motif, puis clic sur la grille | Poser ce motif |
 | Espace / bouton « Lancer » | Lancer ou mettre en pause |
 | Flèche droite / bouton « Étape » | Avancer d'une génération |
+| Flèche gauche / bouton « Retour » | Revenir en arrière (génération, trait, motif, effacement…) |
+| D / E ou boutons « Dessiner » / « Effacer » | Dessiner ou effacer en passant le curseur, sans cliquer (pratique au pavé tactile) |
 | Échap ou bouton « Annuler » | Annuler le motif choisi |
 | « Aléatoire » | Remplir la grille au hasard |
 | « Effacer » | Vider la grille |
+| « Deux équipes » | Cellules bleues et oranges ; 1 / 2 ou les boutons choisissent l'équipe du pinceau |
 | « Bords reliés » | La grille fait le tour (le bord droit touche le gauche, le haut touche le bas) |
 | Liste « Taille » | Grille carrée de 20 × 20 à 100 × 100 (30 × 30 par défaut sur téléphone, 60 × 60 sur ordinateur) |
 | Curseur « Vitesse » | De 1 à 30 générations par seconde |
 | Menu « Thème » | Automatique, clair, sombre, violet, vert ou orange |
+
+## Spécificités
+
+- **Deux équipes** : les cellules sont bleues ou oranges. Une cellule qui survit garde sa couleur ; une cellule qui naît a exactement 3 voisines, donc une couleur y est majoritaire : elle prend cette couleur. Les règles de vie et de mort ne changent pas.
+- **Retour en arrière** : avant chaque changement, la grille est mémorisée (jusqu'à 200 fois).
+- **Courbe de la population** : un graphique sous la grille montre la population (ou celle de chaque équipe) sur les 200 dernières générations. Survoler la courbe affiche les valeurs.
+- **Détection de fin** : quand la grille ne bouge plus, se répète ou se vide, le jeu se met en pause et le dit (par exemple « La grille se répète toutes les 2 générations »).
+- **Sauvegardes** : garder ses dessins dans le navigateur, ou les télécharger dans un fichier `.json` pour les rouvrir ailleurs.
 
 ## Organisation du code
 

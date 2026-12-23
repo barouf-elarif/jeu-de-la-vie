@@ -8,7 +8,7 @@
   <meta name="description" content="Le Jeu de la vie de John Conway : une grille de cellules qui naissent, survivent ou meurent selon quatre règles simples.">
   <!-- Applique le thème enregistré avant l'affichage, pour éviter un flash de couleurs -->
   <script>try { var t = localStorage.getItem("theme"); if (["light", "dark", "violet", "vert", "orange", "abysses", "craie", "futuriste", "noel", "couchant", "plage", "yinyang"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <link rel="stylesheet" href="themes-labo.css?v=7">
 </head>
 <body>
@@ -39,6 +39,7 @@
     <div class="container">
       <a href="#jeu">Simulation</a>
       <a href="#regles">Règles</a>
+      <a href="#sauvegardes">Sauvegardes</a>
       <a href="#motifs">Motifs</a>
       <a href="#fonctionnement">Comment ça marche</a>
     </div>
@@ -52,6 +53,7 @@
       <div class="outils">
         <button type="button" class="bouton principal" id="lecture">▶ Lancer</button>
         <button type="button" class="bouton" id="etape">Étape</button>
+        <button type="button" class="bouton" id="retour" title="Revenir en arrière (flèche gauche)" disabled>↶ Retour</button>
         <button type="button" class="bouton" id="aleatoire">Aléatoire</button>
         <button type="button" class="bouton" id="effacer">Effacer</button>
         <button type="button" class="bouton" id="construire-yinyang" title="Seulement avec le thème Yin et yang">☯️ Construire un yin-yang</button>
@@ -64,6 +66,10 @@
         <label class="reglage">
           <input type="checkbox" id="tore" checked>
           Bords reliés
+        </label>
+        <label class="reglage">
+          <input type="checkbox" id="deux-equipes">
+          Deux équipes
         </label>
         <label class="reglage vitesse">
           Vitesse
@@ -78,23 +84,61 @@
         <button type="button" class="chip-btn" data-pinceau="effacer" aria-pressed="false">🧽 Effacer <kbd>E</kbd></button>
       </div>
 
+      <div class="equipes" id="choix-equipe" role="group" aria-label="Équipe du pinceau" hidden>
+        <span class="pinceaux-titre">Équipe :</span>
+        <button type="button" class="chip-btn equipe-btn actif" data-equipe="1" aria-pressed="true"><i class="pastille equipe-1"></i>Bleus <kbd>1</kbd></button>
+        <button type="button" class="chip-btn equipe-btn" data-equipe="2" aria-pressed="false"><i class="pastille equipe-2"></i>Oranges <kbd>2</kbd></button>
+      </div>
+
       <canvas id="grille" aria-label="Grille du Jeu de la vie"></canvas>
+
+      <p class="message-fin" id="message-fin" role="status" hidden><strong>Fin détectée</strong> <span></span></p>
 
       <ul class="chips stats">
         <li>Génération : <strong id="generation">0</strong></li>
-        <li>Population : <strong id="population">0</strong></li>
+        <li id="stat-population">Population : <strong id="population">0</strong></li>
+        <li class="stat-equipe" hidden><i class="pastille equipe-1"></i>Bleus : <strong id="population-1">0</strong></li>
+        <li class="stat-equipe" hidden><i class="pastille equipe-2"></i>Oranges : <strong id="population-2">0</strong></li>
       </ul>
+
+      <div class="courbe-bloc">
+        <div class="courbe-tete">
+          <p class="item-title">Population au fil des générations</p>
+          <p class="legende" id="legende"></p>
+        </div>
+        <div class="courbe-zone">
+          <canvas id="courbe" aria-label="Courbe de la population au fil des générations"></canvas>
+          <div class="infobulle" id="infobulle" hidden></div>
+        </div>
+      </div>
       <p class="motif-actif" id="motif-actif" hidden>
         Motif <strong id="motif-nom"></strong> : touche la grille pour le poser.
         <button type="button" class="chip-btn" id="annuler-motif">Annuler</button>
       </p>
 
       <p class="aide aide-souris">
-        <kbd>Clic</kbd> dessiner ou effacer une cellule (on peut glisser) · <kbd>Clic droit</kbd> ou <kbd>Maj</kbd>+<kbd>Clic</kbd> effacer · <kbd>D</kbd> mode Dessiner et <kbd>E</kbd> mode Effacer : il suffit de passer le curseur sur la grille, sans cliquer (même touche ou <kbd>Échap</kbd> pour arrêter) · <kbd>Espace</kbd> lancer/pause · <kbd>→</kbd> une étape · <kbd>Échap</kbd> annuler le motif ou le pinceau
+        <kbd>Clic</kbd> dessiner ou effacer une cellule (on peut glisser) · <kbd>Clic droit</kbd> ou <kbd>Maj</kbd>+<kbd>Clic</kbd> effacer · <kbd>D</kbd> mode Dessiner et <kbd>E</kbd> mode Effacer : il suffit de passer le curseur sur la grille, sans cliquer (même touche ou <kbd>Échap</kbd> pour arrêter) · <kbd>Espace</kbd> lancer/pause · <kbd>→</kbd> une étape · <kbd>←</kbd> retour · <kbd>1</kbd> <kbd>2</kbd> choisir l'équipe · <kbd>Échap</kbd> annuler le motif ou le pinceau
       </p>
       <p class="aide aide-tactile">
         Touche une cellule pour la faire naître ou l'effacer, ou glisse le doigt pour dessiner. Pour faire défiler la page, touche en dehors de la grille.
       </p>
+    </section>
+
+    <section class="card" id="sauvegardes">
+      <h2>Sauvegardes</h2>
+      <p>Garde tes dessins dans ce navigateur, ou dans un fichier pour les envoyer à quelqu'un.</p>
+      <form class="sauver" id="form-sauver">
+        <input type="text" id="nom-sauvegarde" placeholder="Nom du dessin" maxlength="40" aria-label="Nom du dessin">
+        <button type="submit" class="bouton principal">💾 Sauvegarder</button>
+      </form>
+      <ul class="liste-sauvegardes" id="liste-sauvegardes"></ul>
+      <p class="aucune" id="aucune-sauvegarde">Aucune sauvegarde pour l'instant.</p>
+      <div class="fichiers">
+        <button type="button" class="bouton" id="telecharger">⬇️ Télécharger en fichier</button>
+        <button type="button" class="bouton" id="ouvrir">⬆️ Ouvrir un fichier</button>
+        <input type="file" id="ouvrir-fichier" accept=".json,application/json" hidden>
+      </div>
+      <p class="aide" id="message-sauvegarde" role="status"></p>
     </section>
 
     <section class="card" id="regles">
@@ -106,6 +150,8 @@
         <li><strong>Surpopulation</strong> : une cellule vivante avec plus de 3 voisines meurt.</li>
         <li><strong>Naissance</strong> : une cellule morte avec exactement 3 voisines devient vivante.</li>
       </ul>
+      <p class="item-title">Variante à deux équipes</p>
+      <p>Avec « Deux équipes », les cellules sont bleues ou oranges. Une cellule qui survit garde sa couleur. Une cellule qui naît a exactement 3 voisines, donc une couleur y est forcément majoritaire : elle prend cette couleur. Les règles de vie et de mort ne changent pas.</p>
     </section>
 
     <section class="card" id="motifs">
@@ -128,6 +174,8 @@
       <p>Le calcul d'une génération crée toujours une nouvelle grille. Si on modifiait la grille pendant qu'on la parcourt, les cellules déjà changées fausseraient le compte des voisines des suivantes.</p>
       <p class="item-title">Les bords</p>
       <p>Avec « Bords reliés », la grille fait le tour : ce qui sort à droite revient à gauche, ce qui sort en bas revient en haut. Sans, tout ce qui est hors de la grille compte comme mort.</p>
+      <p class="item-title">Retour et fin de partie</p>
+      <p>Avant chaque changement, la grille est mémorisée (jusqu'à 200 fois) : « Retour » reprend la dernière. Après chaque génération, on compare la grille à celles déjà vues : si elle revient, la suite se répétera à l'infini, alors le jeu se met en pause et le dit.</p>
       <p class="item-title">Le code</p>
       <ul class="chips">
         <li>vie.js : les règles</li>
@@ -160,8 +208,8 @@
     </div>
   </div>
 
-  <script src="vie.js"></script>
+  <script src="vie.js?v=2"></script>
   <script src="theme.js?v=3"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
