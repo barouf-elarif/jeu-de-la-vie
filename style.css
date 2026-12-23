@@ -480,3 +480,59 @@ html[data-theme="dark"] .pastille.equipe-2, html[data-theme="abysses"] .pastille
   .deplacer { margin-left: 0; }
   .zoom .chip-btn, .deplacer .chip-btn { min-width: 44px; padding: 8px 10px; }
 }
+
+/* --- Dézoom : l'espace et l'OVNI caché --------------------------------------------- */
+#grille.sur-ovni { cursor: pointer; }
+#theme-secret:disabled { opacity: .6; cursor: help; }
+.secret-bulle {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+  max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 10px;
+  background: #0b1230; color: #e8f6ff; font-weight: 600;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .35), 0 0 0 2px #8fe9ff;
+  animation: secret-arrivee .35s ease-out;
+}
+.secret-bulle button {
+  font: inherit; font-size: .9rem; cursor: pointer;
+  background: #39ff88; color: #0b0718; border: none; border-radius: 6px; padding: 6px 12px;
+}
+@keyframes secret-arrivee { from { opacity: 0; transform: translate(-50%, 16px); } }
+@media (prefers-reduced-motion: reduce) { .secret-bulle { animation: none; } }
+
+/* --- Thème secret Extraterrestre 👽 (débloqué en trouvant l'OVNI) ----------------------- */
+html[data-theme="extraterrestre"] {
+  --navy: #120a2a;
+  --navy-light: #2b1260;
+  --accent: #39ff88;
+  --accent-hover: #6dffa8;
+  --bg: #0b0718;
+  --card: #160f2e;
+  --text: #e4dcff;
+  --muted: #a99bd6;
+  --border: #2f2456;
+  --heading: #f1ecff;
+  --chip-bg: #1f1645;
+  --chip-text: #7dffb3;
+  --chip-hover: #2a1e5c;
+  --vivantes: #39ff88, #9dff3a, #3affd8;
+  --grille-morte: #0d0a1f;
+  --grille-lignes: #221a44;
+  color-scheme: dark;
+}
+/* Le bandeau : un OVNI et son rayon vert */
+html[data-theme="extraterrestre"] .hero {
+  background:
+    radial-gradient(ellipse 70px 18px at 82% 34%, #b8c2d6 60%, transparent 62%),
+    radial-gradient(ellipse 34px 22px at 82% 28%, #8fe9ff 60%, transparent 62%),
+    conic-gradient(from 160deg at 82% 36%, transparent 0deg, rgba(57, 255, 136, .28) 10deg 30deg, transparent 40deg),
+    radial-gradient(circle at 15% 25%, rgba(255,255,255,.8) 1px, transparent 2px),
+    radial-gradient(circle at 40% 70%, rgba(255,255,255,.6) 1px, transparent 2px),
+    radial-gradient(circle at 60% 15%, rgba(255,255,255,.7) 1px, transparent 2px),
+    linear-gradient(135deg, #120a2a, #2b1260);
+}
+@media (max-width: 760px) {
+  html[data-theme="extraterrestre"] .hero { background: linear-gradient(135deg, #120a2a, #2b1260); }
+}
+html[data-theme="extraterrestre"] .hero h1 { text-shadow: 0 0 14px rgba(57, 255, 136, .55); }
+/* Texte sombre sur le vert fluo, pour rester lisible */
+html[data-theme="extraterrestre"] :is(.btn, .bouton.principal, .chip-btn.actif, .pinceaux .chip-btn.actif, .equipes .chip-btn.actif) { color: #0b0718; }

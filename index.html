@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#1b2b3a">
   <meta name="description" content="Le Jeu de la vie de John Conway : une grille de cellules qui naissent, survivent ou meurent selon quatre règles simples.">
   <!-- Applique le thème enregistré avant l'affichage, pour éviter un flash de couleurs -->
-  <script>try { var t = localStorage.getItem("theme"); if (["light", "dark", "violet", "vert", "orange", "abysses", "craie", "futuriste", "noel", "couchant", "plage", "yinyang", "microscope", "volcan", "banquise", "pixel", "galaxie", "arcenciel"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}</script>
-  <link rel="stylesheet" href="style.css?v=7">
+  <script>try { var t = localStorage.getItem("theme"); if (["light", "dark", "violet", "vert", "orange", "abysses", "craie", "futuriste", "noel", "couchant", "plage", "yinyang", "microscope", "volcan", "banquise", "pixel", "galaxie", "arcenciel", "extraterrestre"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="stylesheet" href="style.css?v=8">
   <link rel="stylesheet" href="themes-labo.css?v=8">
 </head>
 <body>
@@ -264,11 +264,16 @@
       <button type="button" class="labo-theme" data-theme-choice="galaxie">🌌 Galaxie</button>
       <button type="button" class="labo-theme" data-theme-choice="arcenciel">🌈 Arc-en-ciel</button>
     </div>
+    <p class="succes-titre">🔭 Secret</p>
+    <p class="labo-sub" id="secret-indice">Quelque chose se cache très loin de la grille… Dézoome au maximum pour le trouver.</p>
+    <div class="labo-grid">
+      <button type="button" class="labo-theme" id="theme-secret" data-theme-choice="extraterrestre" disabled>🔒 ???</button>
+    </div>
   </div>
 
   <script src="vie.js?v=3"></script>
-  <script src="theme.js?v=4"></script>
+  <script src="theme.js?v=5"></script>
   <script src="succes.js"></script>
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

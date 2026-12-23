@@ -129,16 +129,23 @@
 
   // La « vue » est le carré de cellules affiché : il commence à la ligne l0 et à la
   // colonne c0, et fait n cellules de côté. Sans zoom, n = taille (toute la grille).
-  var ZOOMS = [1, 1.5, 2, 3, 4, 6, 8];
-  var niveauZoom = 0;
+  // En dessous de ×1, on voit aussi l'espace autour de la grille (et ce qui s'y cache…)
+  var ZOOMS = [0.25, 0.35, 0.5, 0.7, 1, 1.5, 2, 3, 4, 6, 8];
+  var NIVEAU_NORMAL = ZOOMS.indexOf(1);
+  var niveauZoom = NIVEAU_NORMAL;
   var vue = { l0: 0, c0: 0, n: taille };
 
   function borner(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
   function bornerVue() {
-    vue.n = Math.max(Math.min(6, taille), Math.min(taille, Math.round(taille / ZOOMS[niveauZoom])));
-    vue.l0 = borner(vue.l0, 0, taille - vue.n);
-    vue.c0 = borner(vue.c0, 0, taille - vue.n);
+    vue.n = Math.max(Math.min(6, taille), Math.round(taille / ZOOMS[niveauZoom]));
+    if (vue.n >= taille) {
+      // Dézoomé : la grille reste au centre, entourée d'espace
+      vue.l0 = vue.c0 = -Math.floor((vue.n - taille) / 2);
+    } else {
+      vue.l0 = borner(vue.l0, 0, taille - vue.n);
+      vue.c0 = borner(vue.c0, 0, taille - vue.n);
+    }
   }
 
   // Change le zoom en gardant la cellule (centreL, centreC) au même endroit de l'écran
@@ -169,7 +176,7 @@
   }
 
   function reinitialiserVue() {
-    niveauZoom = 0;
+    niveauZoom = NIVEAU_NORMAL;
     vue.l0 = 0;
     vue.c0 = 0;
     bornerVue();
@@ -180,8 +187,8 @@
     document.getElementById("zoom-niveau").textContent = "×" + String(ZOOMS[niveauZoom]).replace(".", ",");
     document.getElementById("zoom-moins").disabled = niveauZoom === 0;
     document.getElementById("zoom-plus").disabled = niveauZoom === ZOOMS.length - 1;
-    document.getElementById("deplacer").hidden = niveauZoom === 0;
-    canvas.classList.toggle("zoome", niveauZoom > 0);
+    document.getElementById("deplacer").hidden = ZOOMS[niveauZoom] <= 1;
+    canvas.classList.toggle("zoome", ZOOMS[niveauZoom] > 1);
   }
 
   // Dessine une partie de la grille (n × n cellules à partir de (l0, c0)) sur un
@@ -190,14 +197,17 @@
     var cote = cotePx / n; // côté d'une cellule, en pixels
     // On vide d'abord : avec un fond semi-transparent (Futuriste), l'ancien dessin transparaîtrait
     cx.clearRect(0, 0, cotePx, cotePx);
+    // Position et taille de la grille sur le dessin (plus petite que lui quand on dézoome)
+    var gx = -c0 * cote, gy = -l0 * cote, gt = taille * cote;
+    if (n > taille) peindreEspace(cx, cotePx, l0, c0, cote);
     cx.fillStyle = couleurs.morte;
-    cx.fillRect(0, 0, cotePx, cotePx);
+    cx.fillRect(gx, gy, gt, gt);
 
     if (teintes.length !== taille) teintes = [];
     var nb = couleurs.vivantes.length;
     var cachee = partie && partie.cacher; // bataille : l'équipe adverse est cachée pendant le placement
-    for (var l = l0; l < l0 + n; l++) {
-      for (var c = c0; c < c0 + n; c++) {
+    for (var l = Math.max(0, l0); l < Math.min(taille, l0 + n); l++) {
+      for (var c = Math.max(0, c0); c < Math.min(taille, c0 + n); c++) {
         var t = teinteDe(l, c);
         if (t < 0 || grille[l][c] === cachee) continue;
         if (deuxEquipes) {
@@ -217,15 +227,137 @@
       cx.strokeStyle = couleurs.lignes;
       cx.lineWidth = 1;
       cx.beginPath();
-      for (var i = 0; i <= n; i++) {
-        var p = Math.round(i * cote) + 0.5;
-        cx.moveTo(p, 0);
-        cx.lineTo(p, cotePx);
-        cx.moveTo(0, p);
-        cx.lineTo(cotePx, p);
+      var debutL = Math.max(0, l0), finL = Math.min(taille, l0 + n);
+      var debutC = Math.max(0, c0), finC = Math.min(taille, c0 + n);
+      for (var i = debutC; i <= finC; i++) {
+        var x = Math.round((i - c0) * cote) + 0.5;
+        cx.moveTo(x, (debutL - l0) * cote);
+        cx.lineTo(x, (finL - l0) * cote);
+      }
+      for (var j = debutL; j <= finL; j++) {
+        var y = Math.round((j - l0) * cote) + 0.5;
+        cx.moveTo((debutC - c0) * cote, y);
+        cx.lineTo((finC - c0) * cote, y);
       }
       cx.stroke();
     }
+    // Dézoomé : un liseré autour de la grille pour bien la voir dans l'espace
+    if (n > taille) {
+      cx.strokeStyle = couleurs.vivante;
+      cx.lineWidth = 2;
+      cx.strokeRect(gx - 1, gy - 1, gt + 2, gt + 2);
+    }
+  }
+
+  // --- L'espace autour de la grille, et l'OVNI caché ------------------------------------
+
+  // Les étoiles sont placées une fois pour toutes (en cellules, autour de la grille),
+  // pour qu'elles restent au même endroit quand on zoome.
+  var etoiles = [], etoilesTaille = 0;
+  function preparerEtoiles() {
+    if (etoilesTaille === taille) return;
+    etoilesTaille = taille;
+    etoiles = [];
+    var graine = 7;
+    function hasard() { graine = (graine * 16807) % 2147483647; return graine / 2147483647; }
+    for (var i = 0; i < 220; i++) {
+      etoiles.push({ l: -1.5 * taille + hasard() * 4 * taille, c: -1.5 * taille + hasard() * 4 * taille, eclat: hasard() });
+    }
+  }
+
+  // L'OVNI : un dessin de 7 × 5 « pixels » (chaque pixel fait k cellules), tout en
+  // haut à gauche, assez loin pour n'apparaître qu'au dézoom maximal (×0,25).
+  var OVNI = [
+    "..ccc..",
+    ".ccccc.",
+    "ggggggg",
+    "gjgjgjg",
+    ".ggggg."
+  ];
+  var COULEURS_OVNI = { c: "#8fe9ff", g: "#b8c2d6", j: "#ffd84d" };
+  function placeOvni() {
+    var k = Math.max(1, Math.round(taille / 25));
+    return { l: Math.round(-1.35 * taille), c: Math.round(-1.35 * taille), k: k, h: 5 * k, w: 7 * k };
+  }
+
+  function peindreEspace(cx, cotePx, l0, c0, cote) {
+    cx.fillStyle = "#070b1a";
+    cx.fillRect(0, 0, cotePx, cotePx);
+    preparerEtoiles();
+    etoiles.forEach(function (e) {
+      var x = (e.c - c0) * cote, y = (e.l - l0) * cote;
+      if (x < 0 || y < 0 || x > cotePx || y > cotePx) return;
+      cx.fillStyle = "rgba(255, 255, 255, " + (0.35 + e.eclat * 0.6) + ")";
+      var r = e.eclat > 0.85 ? 2 : 1;
+      cx.fillRect(x, y, r * (cotePx / 400), r * (cotePx / 400));
+    });
+    var o = placeOvni();
+    // Un halo doux sous l'OVNI, pour qu'on le remarque une fois qu'il est à l'écran
+    var cxo = (o.c + o.w / 2 - c0) * cote, cyo = (o.l + o.h / 2 - l0) * cote;
+    var halo = cx.createRadialGradient(cxo, cyo, 0, cxo, cyo, o.w * cote);
+    halo.addColorStop(0, "rgba(143, 233, 255, 0.35)");
+    halo.addColorStop(1, "rgba(143, 233, 255, 0)");
+    cx.fillStyle = halo;
+    cx.fillRect(cxo - o.w * cote, cyo - o.w * cote, 2 * o.w * cote, 2 * o.w * cote);
+    OVNI.forEach(function (ligne, i) {
+      for (var j = 0; j < ligne.length; j++) {
+        var couleur = COULEURS_OVNI[ligne[j]];
+        if (!couleur) continue;
+        cx.fillStyle = couleur;
+        cx.fillRect((o.c + j * o.k - c0) * cote, (o.l + i * o.k - l0) * cote, o.k * cote + 0.5, o.k * cote + 0.5);
+      }
+    });
+  }
+
+  // Le curseur est-il sur l'OVNI ? (avec un peu de marge, pour viser facilement)
+  function surOvni(evenement) {
+    if (vue.n <= taille) return false;
+    var rect = canvas.getBoundingClientRect();
+    var l = vue.l0 + (evenement.clientY - rect.top) / rect.height * vue.n;
+    var c = vue.c0 + (evenement.clientX - rect.left) / rect.width * vue.n;
+    var o = placeOvni(), marge = o.k;
+    return l >= o.l - marge && l <= o.l + o.h + marge && c >= o.c - marge && c <= o.c + o.w + marge;
+  }
+
+  // Trouver l'OVNI débloque le thème secret « Extraterrestre »
+  function lireSecrets() {
+    try { return JSON.parse(localStorage.getItem("jdlv-secrets") || "[]"); } catch (e) { return []; }
+  }
+  function majSecret() {
+    var trouve = lireSecrets().indexOf("extraterrestre") > -1;
+    var b = document.getElementById("theme-secret");
+    if (!b) return;
+    b.disabled = !trouve;
+    b.textContent = trouve ? "👽 Extraterrestre" : "🔒 ???";
+    b.title = trouve ? "Thème trouvé en dézoomant très loin de la grille" : "À trouver";
+    document.getElementById("secret-indice").textContent = trouve
+      ? "Bravo, tu as trouvé l'OVNI caché dans l'espace !"
+      : "Quelque chose se cache très loin de la grille… Dézoome au maximum pour le trouver.";
+  }
+  function trouverOvni() {
+    var secrets = lireSecrets();
+    var nouveau = secrets.indexOf("extraterrestre") < 0;
+    if (nouveau) {
+      secrets.push("extraterrestre");
+      try { localStorage.setItem("jdlv-secrets", JSON.stringify(secrets)); } catch (e) {}
+      majSecret();
+    }
+    var bulle = document.createElement("div");
+    bulle.className = "secret-bulle";
+    bulle.setAttribute("role", "status");
+    bulle.textContent = nouveau ? "🛸 Tu as trouvé l'OVNI ! Thème 👽 Extraterrestre débloqué" : "🛸 Coucou, c'est encore l'OVNI !";
+    if (nouveau) {
+      var essayer = document.createElement("button");
+      essayer.type = "button";
+      essayer.textContent = "L'essayer maintenant";
+      essayer.addEventListener("click", function () {
+        document.getElementById("theme-secret").click();
+        bulle.remove();
+      });
+      bulle.appendChild(essayer);
+    }
+    document.body.appendChild(bulle);
+    setTimeout(function () { bulle.remove(); }, 7000);
   }
 
   function dessiner() {
@@ -236,10 +368,12 @@
     // Partie en cours : on grise ce qui est hors de la zone du joueur
     if (partie && partie.zone && partie.phase === "placement") {
       ctx.fillStyle = "rgba(120, 120, 120, 0.4)";
-      var zc0 = Math.max(partie.zone.c0, vue.c0) - vue.c0;
-      var zc1 = Math.min(partie.zone.c1 + 1, vue.c0 + vue.n) - vue.c0;
-      if (zc0 > 0) ctx.fillRect(0, 0, zc0 * cote, canvas.height);
-      if (zc1 < vue.n) ctx.fillRect(Math.max(0, zc1) * cote, 0, canvas.width - Math.max(0, zc1) * cote, canvas.height);
+      var haut = Math.max(0, -vue.l0) * cote, hauteur = Math.min(taille, vue.l0 + vue.n) * cote - Math.max(0, vue.l0) * cote;
+      // colonnes à griser : de 0 au début de la zone, et de la fin de la zone au bord de la grille
+      [[0, partie.zone.c0], [partie.zone.c1 + 1, taille]].forEach(function (bande) {
+        var debut = Math.max(bande[0], vue.c0), fin = Math.min(bande[1], vue.c0 + vue.n);
+        if (fin > debut) ctx.fillRect((debut - vue.c0) * cote, haut, (fin - debut) * cote, hauteur);
+      });
     }
 
     // Aperçu du motif choisi sous le curseur, en transparence
@@ -279,7 +413,8 @@
     var rect = canvas.getBoundingClientRect();
     var c = vue.c0 + Math.floor((evenement.clientX - rect.left) / rect.width * vue.n);
     var l = vue.l0 + Math.floor((evenement.clientY - rect.top) / rect.height * vue.n);
-    if (l < vue.l0 || l >= vue.l0 + vue.n || c < vue.c0 || c >= vue.c0 + vue.n) return null;
+    if (l < Math.max(0, vue.l0) || l >= Math.min(taille, vue.l0 + vue.n) ||
+        c < Math.max(0, vue.c0) || c >= Math.min(taille, vue.c0 + vue.n)) return null;
     return { l: l, c: c };
   }
 
@@ -363,6 +498,11 @@
   }
 
   canvas.addEventListener("pointerdown", function (e) {
+    if (surOvni(e)) {
+      e.preventDefault();
+      trouverOvni();
+      return;
+    }
     var cellule = celluleSous(e);
     if (!cellule) return;
     e.preventDefault();
@@ -380,6 +520,7 @@
   });
 
   canvas.addEventListener("pointermove", function (e) {
+    canvas.classList.toggle("sur-ovni", surOvni(e));
     var cellule = celluleSous(e);
     var change = !cellule !== !derniereCellule || (cellule && (cellule.l !== derniereCellule.l || cellule.c !== derniereCellule.c));
     derniereCellule = cellule;
@@ -412,7 +553,7 @@
         zoomer(cumulZoom < 0 ? 1 : -1, centreL, centreC);
         cumulZoom = 0;
       }
-    } else if (niveauZoom > 0) {
+    } else if (ZOOMS[niveauZoom] > 1) {
       e.preventDefault();
       var taillePx = canvas.getBoundingClientRect().width / vue.n;
       vue.l0 += Math.round(e.deltaY / taillePx);
@@ -1520,6 +1661,7 @@
   lireCouleurs();
   afficherSauvegardes();
   afficherDefis();
+  majSecret();
   majZoom();
   redimensionner();
 })();
