@@ -128,7 +128,8 @@
     return teintes[l][c];
   }
 
-  // Couleur d'une cellule selon sa place, pour les thèmes qui donnent --vivantes-mode
+  // Couleur d'une cellule selon sa place, pour les thèmes qui donnent --vivantes-mode :
+  // arc, soleil, lignes, colonnes, centre ou rayures
   function couleurSelonPlace(l, c) {
     if (couleurs.mode === "arc") {
       // Du rouge en haut à gauche au violet en bas à droite
@@ -140,7 +141,18 @@
       var f = Math.min(1, Math.sqrt(x * x + y * y) / (taille * 0.72));
       return "hsl(" + Math.round(52 - 42 * f * f) + ", 95%, " + Math.round(55 - 6 * f) + "%)";
     }
-    return couleurs.vivante;
+    // Modes génériques : on prend les couleurs de --vivantes dans l'ordre
+    var liste = couleurs.vivantes, nb = liste.length;
+    var i = 0;
+    if (couleurs.mode === "lignes") i = Math.floor(l / taille * nb);            // du haut vers le bas
+    else if (couleurs.mode === "colonnes") i = Math.floor(c / taille * nb);     // de gauche à droite
+    else if (couleurs.mode === "centre") {                                      // du centre vers les bords
+      var dx = c + 0.5 - taille / 2, dy = l + 0.5 - taille / 2;
+      i = Math.floor(Math.min(0.999, Math.sqrt(dx * dx + dy * dy) / (taille * 0.71)) * nb);
+    }
+    else if (couleurs.mode === "rayures") i = Math.floor((l + c) / 3) % nb;    // rayures en diagonale
+    else return couleurs.vivante;
+    return liste[Math.min(nb - 1, i)];
   }
 
   // --- Zoom et déplacement -------------------------------------------------------
