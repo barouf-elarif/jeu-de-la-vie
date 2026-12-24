@@ -434,6 +434,188 @@ html[data-theme="arcenciel"] .hero h1 { text-shadow: 0 2px 10px rgba(0, 0, 0, .3
 html[data-theme="arcenciel"] .tag { background: rgba(255, 255, 255, .22); }
 html[data-theme="arcenciel"] .card h2 { border-image: linear-gradient(90deg, #e03131, #fab005, #37b24d, #1c7ed6, #ae3ec9) 1; }
 
+/* =====================================================================
+   Succès difficiles 🔥 : Sablier · Soleil · Jardin · Parchemin · Arcade · Couronne d'or
+   ===================================================================== */
+
+/* ---------- Sablier : sable doré et bois ---------- */
+html[data-theme="sablier"] {
+  --navy: #4a2f14;
+  --navy-light: #a8743a;
+  --accent: #b7791f;
+  --accent-hover: #975a16;
+  --bg: #faf3e3;
+  --card: #fffaf0;
+  --text: #3d2e1c;
+  --muted: #7d6a52;
+  --border: #ecdcbc;
+  --heading: #4a2f14;
+  --chip-bg: #f6e7c6;
+  --chip-text: #7a4e14;
+  --chip-hover: #efd9a8;
+  --vivantes: #b7791f, #d69e2e, #8b5e34, #e9c46a, #a0522d;
+  color-scheme: light;
+}
+/* Un filet de sable qui tombe et s'entasse en bas de l'en-tête */
+html[data-theme="sablier"] .hero {
+  background:
+    radial-gradient(ellipse 16% 22% at 84% 100%, #e9c46a 60%, transparent 62%),
+    linear-gradient(90deg, transparent calc(84% - 2px), rgba(233, 196, 106, .9) calc(84% - 2px) calc(84% + 2px), transparent calc(84% + 2px)),
+    linear-gradient(135deg, #4a2f14 0%, #a8743a 100%);
+}
+html[data-theme="sablier"] .hero .btn { background: #4a2f14; }
+html[data-theme="sablier"] .card h2 { border-image: linear-gradient(90deg, #8b5e34, #e9c46a) 1; }
+
+/* ---------- Soleil : jaune éclatant ---------- */
+html[data-theme="soleil"] {
+  --navy: #e8590c;
+  --navy-light: #fcc419;
+  --accent: #f08c00;
+  --accent-hover: #d9480f;
+  --bg: #fffbe6;
+  --card: #ffffff;
+  --text: #3d3212;
+  --muted: #7c6a2e;
+  --border: #fbe8a6;
+  --heading: #a33d06;
+  --chip-bg: #fff3bf;
+  --chip-text: #a33d06;
+  --chip-hover: #ffe680;
+  --vivantes: #fab005, #f08c00, #e8590c, #ffd43b, #fd7e14;
+  color-scheme: light;
+}
+/* Un grand soleil avec ses rayons */
+html[data-theme="soleil"] .hero {
+  background:
+    radial-gradient(circle at 84% 50%, #fff3bf 0 60px, #ffe066 61px 70px, transparent 71px),
+    repeating-conic-gradient(from 0deg at 84% 50%, rgba(255, 243, 191, .35) 0 8deg, transparent 8deg 20deg),
+    linear-gradient(135deg, #e8590c 0%, #fcc419 100%);
+}
+html[data-theme="soleil"] .hero h1 { text-shadow: 0 2px 10px rgba(163, 61, 6, .45); }
+html[data-theme="soleil"] .hero .btn { background: #a33d06; }
+html[data-theme="soleil"] .tag { background: rgba(255, 255, 255, .25); }
+html[data-theme="soleil"] .card h2 { border-image: linear-gradient(90deg, #e8590c, #fab005) 1; }
+
+/* ---------- Jardin : herbe et fleurs ---------- */
+html[data-theme="jardin"] {
+  --navy: #1b4d2b;
+  --navy-light: #52a35f;
+  --accent: #2f9e44;
+  --accent-hover: #2b8a3e;
+  --bg: #f4fbef;
+  --card: #ffffff;
+  --text: #24331f;
+  --muted: #5f7356;
+  --border: #d8ecd0;
+  --heading: #1b4d2b;
+  --chip-bg: #e6f6df;
+  --chip-text: #2b7a3a;
+  --chip-hover: #d3eec8;
+  --vivantes: #2f9e44, #f06595, #fab005, #845ef7, #74b816;
+  color-scheme: light;
+}
+/* Une prairie fleurie en bas de l'en-tête */
+html[data-theme="jardin"] .hero {
+  background:
+    radial-gradient(5px 5px at 10% 90%, #f06595 50%, transparent 60%),
+    radial-gradient(5px 5px at 24% 95%, #fab005 50%, transparent 60%),
+    radial-gradient(5px 5px at 41% 89%, #fff 50%, transparent 60%),
+    radial-gradient(5px 5px at 58% 94%, #845ef7 50%, transparent 60%),
+    radial-gradient(5px 5px at 73% 90%, #f06595 50%, transparent 60%),
+    radial-gradient(5px 5px at 90% 95%, #fab005 50%, transparent 60%),
+    linear-gradient(transparent 0 84%, #52a35f 84%, #2f7a3b 100%),
+    linear-gradient(180deg, #1b4d2b 0%, #3a7d4a 84%);
+}
+html[data-theme="jardin"] .card h2 { border-image: linear-gradient(90deg, #2f9e44, #f06595, #fab005) 1; }
+
+/* ---------- Parchemin : papier ancien et encre ---------- */
+html[data-theme="parchemin"] {
+  --navy: #3b2a1a;
+  --navy-light: #6b4f33;
+  --accent: #7a3e1d;
+  --accent-hover: #5c2d14;
+  --bg: #efe3c8;
+  --card: #f8efd9;
+  --text: #33261a;
+  --muted: #6e5a42;
+  --border: #dccaa3;
+  --heading: #3b2a1a;
+  --chip-bg: #eadbb8;
+  --chip-text: #5c2d14;
+  --chip-hover: #e0cd9f;
+  --vivantes: #3b2a1a, #7a3e1d, #5c4630, #8a1c1c;
+  color-scheme: light;
+}
+html[data-theme="parchemin"] body { font-family: Georgia, "DejaVu Serif", serif; }
+html[data-theme="parchemin"] .hero {
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, .3) 100%),
+    linear-gradient(135deg, #3b2a1a 0%, #6b4f33 100%);
+}
+html[data-theme="parchemin"] .card { box-shadow: inset 0 0 40px rgba(122, 62, 29, .12); }
+html[data-theme="parchemin"] .card h2 { border-bottom: 3px double #7a3e1d; }
+
+/* ---------- Arcade : borne de jeu, noir et néons ---------- */
+html[data-theme="arcade"] {
+  --navy: #0a0014;
+  --navy-light: #2b0a3d;
+  --accent: #ff2e88;
+  --accent-hover: #ff5ca3;
+  --bg: #07000f;
+  --card: #12061f;
+  --text: #f1e3ff;
+  --muted: #b39ccc;
+  --border: #2e1745;
+  --heading: #ffffff;
+  --chip-bg: #2a0f3f;
+  --chip-text: #ffd1ea;
+  --chip-hover: #3a1656;
+  --vivantes: #ff2e88, #00e1ff, #ffe600, #7cff4f, #b14dff;
+  color-scheme: dark;
+}
+/* Lignes d'écran et une rangée de points à gober */
+html[data-theme="arcade"] .hero {
+  background:
+    radial-gradient(4px 4px at 66% 30%, #ffe600 50%, transparent 60%),
+    radial-gradient(4px 4px at 72% 30%, #ffe600 50%, transparent 60%),
+    radial-gradient(4px 4px at 78% 30%, #ffe600 50%, transparent 60%),
+    radial-gradient(4px 4px at 84% 30%, #ffe600 50%, transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .04) 0 2px, transparent 2px 4px),
+    linear-gradient(135deg, #0a0014 0%, #2b0a3d 100%);
+  border-bottom: 3px solid #ff2e88;
+}
+html[data-theme="arcade"] .hero h1 { letter-spacing: .08em; text-shadow: 3px 3px 0 #ff2e88, -3px -3px 0 #00e1ff; }
+html[data-theme="arcade"] .card h2 { border-image: linear-gradient(90deg, #ff2e88, #00e1ff, #ffe600) 1; }
+
+/* ---------- Couronne d'or : noir et or, le trophée ultime ---------- */
+html[data-theme="or"] {
+  --navy: #0d0b07;
+  --navy-light: #2b2310;
+  --accent: #d4af37;
+  --accent-hover: #e6c35c;
+  --bg: #0b0a07;
+  --card: #17140d;
+  --text: #efe6cc;
+  --muted: #b3a27a;
+  --border: #3a321c;
+  --heading: #f5d76e;
+  --chip-bg: #2b2412;
+  --chip-text: #f5d76e;
+  --chip-hover: #3a3118;
+  --vivantes: #d4af37, #f5d76e, #b8860b, #fff1b8, #c9a227;
+  color-scheme: dark;
+}
+html[data-theme="or"] .hero {
+  background:
+    radial-gradient(ellipse 30% 60% at 82% 50%, rgba(212, 175, 55, .35), transparent 70%),
+    linear-gradient(135deg, #0d0b07 0%, #2b2310 100%);
+  border-bottom: 3px solid #d4af37;
+}
+html[data-theme="or"] .hero h1 { color: #f5d76e; text-shadow: 0 0 18px rgba(212, 175, 55, .5); }
+html[data-theme="or"] :is(.bouton.principal, .chip-btn.actif, .pinceaux .chip-btn.actif, .hero .btn) { color: #1a1408; }
+html[data-theme="or"] .card { border-color: #5a4a1e; }
+html[data-theme="or"] .card h2 { border-image: linear-gradient(90deg, #b8860b, #f5d76e, #b8860b) 1; }
+
 /* ---------- Succès : thèmes verrouillés, compteur et bulle de déblocage ---------- */
 .labo-panel { max-height: calc(100vh - 110px); overflow-y: auto; }
 .succes-titre { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 0 4px; font-weight: 800; color: var(--heading); }

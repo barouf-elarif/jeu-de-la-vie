@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#1b2b3a">
   <meta name="description" content="Le Jeu de la vie de John Conway : une grille de cellules qui naissent, survivent ou meurent selon quatre règles simples.">
   <!-- Applique le thème enregistré avant l'affichage, pour éviter un flash de couleurs -->
-  <script>try { var t = localStorage.getItem("theme"); if (["light", "dark", "violet", "vert", "orange", "abysses", "craie", "futuriste", "noel", "couchant", "plage", "yinyang", "microscope", "volcan", "banquise", "pixel", "galaxie", "arcenciel", "extraterrestre"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <script>try { var t = localStorage.getItem("theme"); if (["light", "dark", "violet", "vert", "orange", "abysses", "craie", "futuriste", "noel", "couchant", "plage", "yinyang", "microscope", "volcan", "banquise", "pixel", "galaxie", "arcenciel", "extraterrestre", "sablier", "soleil", "jardin", "parchemin", "arcade", "or"].indexOf(t) > -1) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <script>try { var zs = Number(localStorage.getItem("zoom-site")); if (zs > 0 && zs !== 1) { document.documentElement.style.zoom = zs; document.documentElement.style.setProperty("--zoom-site", zs); } } catch (e) {}</script>
   <link rel="stylesheet" href="style.css?v=9">
-  <link rel="stylesheet" href="themes-labo.css?v=8">
+  <link rel="stylesheet" href="themes-labo.css?v=9">
 </head>
 <body>
 
@@ -270,6 +270,15 @@
       <button type="button" class="labo-theme" data-theme-choice="galaxie">🌌 Galaxie</button>
       <button type="button" class="labo-theme" data-theme-choice="arcenciel">🌈 Arc-en-ciel</button>
     </div>
+    <p class="succes-titre">🔥 Succès difficiles <span class="succes-compte-dur">0 / 6</span></p>
+    <div class="labo-grid succes-grille">
+      <button type="button" class="labo-theme" data-theme-choice="sablier">⏳ Sablier</button>
+      <button type="button" class="labo-theme" data-theme-choice="soleil">☀️ Soleil</button>
+      <button type="button" class="labo-theme" data-theme-choice="jardin">🌱 Jardin</button>
+      <button type="button" class="labo-theme" data-theme-choice="parchemin">📜 Parchemin</button>
+      <button type="button" class="labo-theme" data-theme-choice="arcade">🕹️ Arcade</button>
+      <button type="button" class="labo-theme" data-theme-choice="or">👑 Couronne d'or</button>
+    </div>
     <p class="succes-titre">🔭 Secret</p>
     <p class="labo-sub" id="secret-indice">Quelque chose se cache très loin de la grille… Dézoome au maximum pour le trouver.</p>
     <div class="labo-grid">
@@ -278,8 +287,8 @@
   </div>
 
   <script src="vie.js?v=3"></script>
-  <script src="theme.js?v=5"></script>
-  <script src="succes.js"></script>
+  <script src="theme.js?v=6"></script>
+  <script src="succes.js?v=2"></script>
   <script src="app.js?v=11"></script>
 </body>
 </html>
