@@ -427,12 +427,51 @@ html[data-theme="arcenciel"] {
   --vivantes: #e03131, #f76707, #fab005, #37b24d, #1c7ed6, #5f3dc4, #ae3ec9;
   color-scheme: light;
 }
+/* Un vrai arc-en-ciel dans un ciel bleu, avec deux nuages */
 html[data-theme="arcenciel"] .hero {
-  background: linear-gradient(135deg, #e03131 0%, #f76707 17%, #fab005 33%, #37b24d 50%, #1c7ed6 67%, #5f3dc4 83%, #ae3ec9 100%);
+  background:
+    radial-gradient(ellipse 7% 9% at 70% 98%, #fff 60%, transparent 63%),
+    radial-gradient(ellipse 9% 12% at 76% 96%, #fff 60%, transparent 63%),
+    radial-gradient(ellipse 6% 8% at 82% 99%, #fff 60%, transparent 63%),
+    radial-gradient(ellipse 5% 6% at 54% 16%, rgba(255, 255, 255, .9) 60%, transparent 63%),
+    radial-gradient(ellipse 7% 8% at 59% 13%, rgba(255, 255, 255, .9) 60%, transparent 63%),
+    radial-gradient(circle at 76% 115%,
+      transparent 0 150px,
+      #ae3ec9 150px 164px, #5f3dc4 164px 178px, #1c7ed6 178px 192px, #37b24d 192px 206px,
+      #fab005 206px 220px, #f76707 220px 234px, #e03131 234px 248px,
+      transparent 248px),
+    linear-gradient(180deg, #1c7ed6 0%, #4dabf7 60%, #a5d8ff 100%);
 }
-html[data-theme="arcenciel"] .hero h1 { text-shadow: 0 2px 10px rgba(0, 0, 0, .3); }
-html[data-theme="arcenciel"] .tag { background: rgba(255, 255, 255, .22); }
+@media (max-width: 760px) {
+  html[data-theme="arcenciel"] .hero { background-size: auto; background-position: 0 0; }
+}
+html[data-theme="arcenciel"] .hero h1 { text-shadow: 0 2px 12px rgba(18, 60, 120, .45); }
+html[data-theme="arcenciel"] .tag { background: rgba(255, 255, 255, .25); }
+/* Le bouton de l'en-tête et le bouton Lancer aux couleurs de l'arc-en-ciel */
+html[data-theme="arcenciel"] .hero .btn { background: #fff; color: #5f3dc4; }
+html[data-theme="arcenciel"] .hero .btn:hover { background: #f1ecff; }
+html[data-theme="arcenciel"] .bouton.principal,
+html[data-theme="arcenciel"] .pinceaux .chip-btn.actif {
+  background: linear-gradient(90deg, #e03131, #f76707, #fab005, #37b24d, #1c7ed6, #5f3dc4, #ae3ec9);
+  color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+/* Fond de page pastel, et un liseré arc-en-ciel en haut de chaque carte */
+html[data-theme="arcenciel"] body {
+  background:
+    radial-gradient(ellipse 60% 40% at 0% 0%, rgba(255, 201, 201, .35), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 100% 30%, rgba(165, 216, 255, .35), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 30% 100%, rgba(178, 242, 187, .35), transparent 70%),
+    #ffffff;
+}
+html[data-theme="arcenciel"] .card {
+  border-top: 0;
+  background:
+    linear-gradient(90deg, #e03131, #f76707, #fab005, #37b24d, #1c7ed6, #5f3dc4, #ae3ec9) top / 100% 5px no-repeat,
+    var(--card);
+  box-shadow: 0 6px 20px rgba(95, 61, 196, .08);
+}
 html[data-theme="arcenciel"] .card h2 { border-image: linear-gradient(90deg, #e03131, #fab005, #37b24d, #1c7ed6, #ae3ec9) 1; }
+html[data-theme="arcenciel"] .labo-btn { border: 3px solid transparent; background: linear-gradient(#fff, #fff) padding-box, conic-gradient(#e03131, #f76707, #fab005, #37b24d, #1c7ed6, #5f3dc4, #ae3ec9, #e03131) border-box; }
 
 /* =====================================================================
    Succès difficiles 🔥 : Sablier · Soleil · Jardin · Parchemin · Arcade · Couronne d'or
@@ -484,17 +523,43 @@ html[data-theme="soleil"] {
   --vivantes: #fab005, #f08c00, #e8590c, #ffd43b, #fd7e14;
   color-scheme: light;
 }
-/* Un grand soleil avec ses rayons */
+/* Un grand soleil qui brille, avec des rayons qui tournent doucement */
+@property --rayons {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes soleil-tourne { to { --rayons: 360deg; } }
 html[data-theme="soleil"] .hero {
   background:
-    radial-gradient(circle at 84% 50%, #fff3bf 0 60px, #ffe066 61px 70px, transparent 71px),
-    repeating-conic-gradient(from 0deg at 84% 50%, rgba(255, 243, 191, .35) 0 8deg, transparent 8deg 20deg),
-    linear-gradient(135deg, #e8590c 0%, #fcc419 100%);
+    radial-gradient(circle at 84% 50%, #fffdf0 0 46px, #fff3bf 47px 58px, #ffe066 59px 66px, rgba(255, 224, 102, .55) 67px 90px, rgba(255, 224, 102, 0) 140px),
+    repeating-conic-gradient(from var(--rayons) at 84% 50%, rgba(255, 249, 219, .38) 0 7deg, transparent 7deg 18deg),
+    radial-gradient(ellipse 70% 120% at 84% 50%, rgba(255, 212, 59, .55), transparent 70%),
+    linear-gradient(180deg, #d9480f 0%, #f76707 45%, #fcc419 100%);
+  animation: soleil-tourne 60s linear infinite;
+  border-bottom: 4px solid #ffd43b;
 }
-html[data-theme="soleil"] .hero h1 { text-shadow: 0 2px 10px rgba(163, 61, 6, .45); }
-html[data-theme="soleil"] .hero .btn { background: #a33d06; }
-html[data-theme="soleil"] .tag { background: rgba(255, 255, 255, .25); }
-html[data-theme="soleil"] .card h2 { border-image: linear-gradient(90deg, #e8590c, #fab005) 1; }
+@media (prefers-reduced-motion: reduce) { html[data-theme="soleil"] .hero { animation: none; } }
+@media (max-width: 760px) {
+  html[data-theme="soleil"] .hero { background-position: 0 0; }
+}
+html[data-theme="soleil"] .hero h1 { color: #fffbe6; text-shadow: 0 2px 0 #c2410c, 0 0 24px rgba(255, 224, 102, .8); }
+html[data-theme="soleil"] .hero .btn { background: #fffbe6; color: #a33d06; }
+html[data-theme="soleil"] .hero .btn:hover { background: #fff3bf; }
+html[data-theme="soleil"] .tag { background: rgba(163, 61, 6, .35); }
+/* Boutons du haut lisibles par-dessus les rayons */
+html[data-theme="soleil"] :is(.theme-menu summary, .zoom-site) { background: rgba(163, 61, 6, .55); border-color: rgba(255, 255, 255, .6); }
+/* Une lumière chaude qui descend sur la page */
+html[data-theme="soleil"] body {
+  background:
+    radial-gradient(ellipse 90% 50% at 80% 0%, rgba(255, 212, 59, .35), transparent 70%),
+    linear-gradient(180deg, #fff4cc 0%, #fffbe6 40%);
+  background-attachment: fixed;
+}
+html[data-theme="soleil"] .card { border-color: #ffe08a; box-shadow: 0 8px 24px rgba(240, 140, 0, .12); }
+html[data-theme="soleil"] .bouton.principal { background: linear-gradient(135deg, #f76707, #fab005); }
+html[data-theme="soleil"] .bouton.principal:hover { background: linear-gradient(135deg, #e8590c, #f59f00); }
+html[data-theme="soleil"] .card h2 { border-image: linear-gradient(90deg, #e8590c, #fab005, #ffe066) 1; }
 
 /* ---------- Jardin : herbe et fleurs ---------- */
 html[data-theme="jardin"] {
