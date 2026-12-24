@@ -46,8 +46,8 @@
       <a href="#jeu">Simulation</a>
       <a href="#regles">Règles</a>
       <a href="#jeux">Jeux</a>
-      <a href="#sauvegardes">Sauvegardes</a>
       <a href="#motifs">Motifs</a>
+      <a href="#sauvegardes">Sauvegardes</a>
       <a href="#fonctionnement">Comment ça marche</a>
     </div>
   </nav>
@@ -172,6 +172,25 @@
       <ul class="defis" id="liste-defis"></ul>
     </section>
 
+    <section class="card" id="motifs">
+      <h2>Motifs</h2>
+      <p>Choisis un motif : un aperçu suit le curseur sur la grille. Clique ou touche la grille pour le poser, et utilise « ↻ Tourner » (ou <kbd>R</kbd>) pour le faire pivoter avant.</p>
+      <ul class="chips" id="liste-motifs"></ul>
+      <dl class="motifs-desc">
+        <dt>Planeur</dt><dd>Se déplace en diagonale d'une case toutes les 4 générations.</dd>
+        <dt>Clignotant</dt><dd>Oscille entre une ligne horizontale et une ligne verticale.</dd>
+        <dt>Bloc</dt><dd>Ne bouge jamais : c'est une forme stable.</dd>
+        <dt>Crapaud</dt><dd>Oscille avec une période de 2.</dd>
+        <dt>Vaisseau léger</dt><dd>Avance en ligne droite de 2 cases toutes les 4 générations.</dd>
+        <dt>Canon à planeurs</dt><dd>Fabrique un nouveau planeur toutes les 30 générations, à l'infini.</dd>
+        <dt>Pulsar</dt><dd>Grand oscillateur de 48 cellules, période 3.</dd>
+        <dt>Pentadécathlon</dt><dd>Oscille avec une période de 15.</dd>
+        <dt>R-pentomino</dt><dd>5 cellules seulement, mais il s'agite pendant plus de 1 000 générations.</dd>
+        <dt>Gland</dt><dd>7 cellules qui grandissent pendant plus de 5 000 générations sur une grille infinie.</dd>
+        <dt>Diehard</dt><dd>Disparaît complètement après exactement 130 générations.</dd>
+      </dl>
+    </section>
+
     <section class="card" id="sauvegardes">
       <h2>Sauvegardes</h2>
       <p>Garde tes dessins dans ce navigateur, ou dans un fichier pour les envoyer à quelqu'un.</p>
@@ -201,25 +220,6 @@
       </ul>
       <p class="item-title">Variante à deux équipes</p>
       <p>Avec « Deux équipes », les cellules sont bleues ou oranges. Une cellule qui survit garde sa couleur. Une cellule qui naît a exactement 3 voisines, donc une couleur y est forcément majoritaire : elle prend cette couleur. Les règles de vie et de mort ne changent pas.</p>
-    </section>
-
-    <section class="card" id="motifs">
-      <h2>Motifs</h2>
-      <p>Choisis un motif : un aperçu suit le curseur sur la grille. Clique ou touche la grille pour le poser, et utilise « ↻ Tourner » (ou <kbd>R</kbd>) pour le faire pivoter avant.</p>
-      <ul class="chips" id="liste-motifs"></ul>
-      <dl class="motifs-desc">
-        <dt>Planeur</dt><dd>Se déplace en diagonale d'une case toutes les 4 générations.</dd>
-        <dt>Clignotant</dt><dd>Oscille entre une ligne horizontale et une ligne verticale.</dd>
-        <dt>Bloc</dt><dd>Ne bouge jamais : c'est une forme stable.</dd>
-        <dt>Crapaud</dt><dd>Oscille avec une période de 2.</dd>
-        <dt>Vaisseau léger</dt><dd>Avance en ligne droite de 2 cases toutes les 4 générations.</dd>
-        <dt>Canon à planeurs</dt><dd>Fabrique un nouveau planeur toutes les 30 générations, à l'infini.</dd>
-        <dt>Pulsar</dt><dd>Grand oscillateur de 48 cellules, période 3.</dd>
-        <dt>Pentadécathlon</dt><dd>Oscille avec une période de 15.</dd>
-        <dt>R-pentomino</dt><dd>5 cellules seulement, mais il s'agite pendant plus de 1 000 générations.</dd>
-        <dt>Gland</dt><dd>7 cellules qui grandissent pendant plus de 5 000 générations sur une grille infinie.</dd>
-        <dt>Diehard</dt><dd>Disparaît complètement après exactement 130 générations.</dd>
-      </dl>
     </section>
 
     <section class="card" id="fonctionnement">
