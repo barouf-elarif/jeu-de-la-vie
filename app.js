@@ -727,8 +727,12 @@
   }
 
   function boucle() {
+    minuterie = null;
+    if (!enCours) return;
     etape();
-    minuterie = setTimeout(boucle, 1000 / Number(curseurVitesse.value));
+    // etape() a pu mettre en pause (fin détectée, fin de partie) : dans ce cas on ne relance pas,
+    // sinon une boucle « fantôme » continuerait sans qu'aucun bouton ne puisse l'arrêter
+    if (enCours) minuterie = setTimeout(boucle, 1000 / Number(curseurVitesse.value));
   }
 
   function basculer() {
@@ -742,11 +746,11 @@
     enCours = !enCours;
     boutonLecture.textContent = enCours ? "⏸ Pause" : "▶ Lancer";
     boutonLecture.classList.toggle("en-cours", enCours);
+    clearTimeout(minuterie); // jamais deux boucles en même temps
+    minuterie = null;
     if (enCours) {
       messageFin.hidden = true;
       boucle();
-    } else {
-      clearTimeout(minuterie);
     }
   }
 
