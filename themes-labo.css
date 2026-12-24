@@ -681,6 +681,83 @@ html[data-theme="or"] :is(.bouton.principal, .chip-btn.actif, .pinceaux .chip-bt
 html[data-theme="or"] .card { border-color: #5a4a1e; }
 html[data-theme="or"] .card h2 { border-image: linear-gradient(90deg, #b8860b, #f5d76e, #b8860b) 1; }
 
+/* =====================================================================
+   Arc-en-ciel et Soleil : encore plus
+   ===================================================================== */
+
+/* --- Arc-en-ciel : les cellules forment un arc-en-ciel sur la grille --- */
+html[data-theme="arcenciel"] { --vivantes-mode: arc; }
+/* Titre aux couleurs de l'arc-en-ciel, qui défilent doucement */
+@keyframes arc-defile { to { background-position: 200% 0; } }
+html[data-theme="arcenciel"] .hero h1 {
+  background: linear-gradient(90deg, #ff6b6b, #ffa94d, #ffe066, #69db7c, #74c0fc, #b197fc, #f783ac, #ff6b6b) 0 0 / 200% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 0 #fff) drop-shadow(0 4px 10px rgba(18, 60, 120, .35));
+  animation: arc-defile 8s linear infinite;
+}
+/* Petites étincelles qui scintillent dans le ciel */
+@keyframes arc-scintille { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+html[data-theme="arcenciel"] .hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(3px 3px at 42% 22%, #fff 50%, transparent 60%),
+    radial-gradient(2px 2px at 64% 40%, #fff 50%, transparent 60%),
+    radial-gradient(3px 3px at 90% 20%, #fff 50%, transparent 60%),
+    radial-gradient(2px 2px at 35% 70%, #fff 50%, transparent 60%),
+    radial-gradient(3px 3px at 8% 55%, #fff 50%, transparent 60%);
+  animation: arc-scintille 3s ease-in-out infinite;
+}
+/* Bouton Lancer et pinceau actif : les couleurs défilent */
+html[data-theme="arcenciel"] .bouton.principal,
+html[data-theme="arcenciel"] .pinceaux .chip-btn.actif {
+  background: linear-gradient(90deg, #e03131, #f76707, #fab005, #37b24d, #1c7ed6, #5f3dc4, #ae3ec9, #e03131) 0 0 / 200% 100%;
+  animation: arc-defile 6s linear infinite;
+}
+/* Cadre arc-en-ciel autour de la grille */
+html[data-theme="arcenciel"] #grille {
+  border: 4px solid transparent;
+  background: linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(135deg, #e03131, #f76707, #fab005, #37b24d, #1c7ed6, #5f3dc4, #ae3ec9) border-box;
+  box-shadow: 0 8px 26px rgba(95, 61, 196, .15);
+}
+/* Petite pastille du haut et liens du menu */
+html[data-theme="arcenciel"] .tag {
+  border: 2px solid transparent;
+  background: linear-gradient(rgba(28, 126, 214, .6), rgba(28, 126, 214, .6)) padding-box,
+    linear-gradient(90deg, #e03131, #fab005, #37b24d, #1c7ed6, #ae3ec9) border-box;
+}
+html[data-theme="arcenciel"] .nav a { background: linear-gradient(90deg, #e03131, #fab005, #37b24d, #1c7ed6, #ae3ec9) left bottom / 0 3px no-repeat; transition: background-size .25s; padding-bottom: 2px; }
+html[data-theme="arcenciel"] .nav a:hover { background-size: 100% 3px; color: var(--heading); }
+html[data-theme="arcenciel"] .labo-panel { border: 3px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(135deg, #e03131, #f76707, #fab005, #37b24d, #1c7ed6, #5f3dc4, #ae3ec9) border-box; }
+
+/* --- Soleil : les cellules brillent, jaunes au centre et rouges au bord --- */
+html[data-theme="soleil"] { --vivantes-mode: soleil; }
+html[data-theme="soleil"] #grille { border: 3px solid #ffd43b; box-shadow: 0 0 0 6px rgba(255, 212, 59, .25), 0 10px 30px rgba(240, 140, 0, .25); }
+/* Un halo qui respire autour du soleil */
+@keyframes soleil-halo { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+html[data-theme="soleil"] .hero::after {
+  content: ""; position: absolute; pointer-events: none;
+  left: calc(84% - 110px); top: calc(50% - 110px); width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 249, 219, .9) 0 30%, rgba(255, 224, 102, .45) 55%, transparent 70%);
+  animation: soleil-halo 4s ease-in-out infinite;
+}
+@media (max-width: 760px) { html[data-theme="soleil"] .hero::after { display: none; } }
+html[data-theme="soleil"] .nav a:hover { color: #e8590c; }
+
+/* Le texte de l'en-tête reste au-dessus des effets (étincelles, halo) */
+html:is([data-theme="arcenciel"], [data-theme="soleil"]) .hero > .container { position: relative; z-index: 1; }
+html:is([data-theme="arcenciel"], [data-theme="soleil"]) .hero > .barre-haut { z-index: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="arcenciel"] .hero h1,
+  html[data-theme="arcenciel"] .hero::after,
+  html[data-theme="arcenciel"] .bouton.principal,
+  html[data-theme="arcenciel"] .pinceaux .chip-btn.actif,
+  html[data-theme="soleil"] .hero::after { animation: none; }
+}
+
 /* ---------- Succès : thèmes verrouillés, compteur et bulle de déblocage ---------- */
 .labo-panel { max-height: calc(100vh - 110px); overflow-y: auto; }
 .succes-titre { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 0 4px; font-weight: 800; color: var(--heading); }

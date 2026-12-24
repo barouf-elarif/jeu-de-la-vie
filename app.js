@@ -62,6 +62,9 @@
       .map(function (x) { return x.trim(); })
       .filter(function (x) { return x; });
     if (!couleurs.vivantes.length) couleurs.vivantes = [couleurs.vivante];
+    // Un thème peut colorer les cellules selon leur place sur la grille :
+    // « arc » = arc-en-ciel en diagonale, « soleil » = jaune au centre, rouge au bord
+    couleurs.mode = style.getPropertyValue("--vivantes-mode").trim();
     // Un thème peut donner à la grille d'autres couleurs que ses cartes (Yin et yang)
     couleurs.morte = (style.getPropertyValue("--grille-morte") || style.getPropertyValue("--card")).trim();
     couleurs.lignes = (style.getPropertyValue("--grille-lignes") || style.getPropertyValue("--border")).trim();
@@ -123,6 +126,21 @@
     }
     if (teintes[l][c] < 0) teintes[l][c] = Math.floor(Math.random() * 1000);
     return teintes[l][c];
+  }
+
+  // Couleur d'une cellule selon sa place, pour les thèmes qui donnent --vivantes-mode
+  function couleurSelonPlace(l, c) {
+    if (couleurs.mode === "arc") {
+      // Du rouge en haut à gauche au violet en bas à droite
+      return "hsl(" + Math.round((l + c) / (2 * taille) * 290) + ", 85%, 52%)";
+    }
+    if (couleurs.mode === "soleil") {
+      // Jaune pâle au centre, puis orange, puis rouge vers les bords
+      var x = c + 0.5 - taille / 2, y = l + 0.5 - taille / 2;
+      var f = Math.min(1, Math.sqrt(x * x + y * y) / (taille * 0.72));
+      return "hsl(" + Math.round(52 - 42 * f * f) + ", 95%, " + Math.round(55 - 6 * f) + "%)";
+    }
+    return couleurs.vivante;
   }
 
   // --- Zoom et déplacement -------------------------------------------------------
@@ -214,7 +232,7 @@
           // Deux équipes : la couleur dit l'équipe, quel que soit le thème
           cx.fillStyle = grille[l][c] === 2 ? couleurs.equipe2 : couleurs.equipe1;
         } else {
-          cx.fillStyle = couleurs.vivantes[t % nb];
+          cx.fillStyle = couleurs.mode ? couleurSelonPlace(l, c) : couleurs.vivantes[t % nb];
         }
         cx.fillRect((c - c0) * cote, (l - l0) * cote, cote, cote);
       }
